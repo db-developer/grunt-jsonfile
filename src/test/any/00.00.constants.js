@@ -5,7 +5,6 @@ const grunt = require( "grunt" );
 
 const promise = new Promise(( resolve, reject ) => {
   const name     = "jsonfile";
-  const taskname = "target1";
 
   // note: this requires a "nyc_mocha.js" file in .config/grunt (see Gruntfile.js)
   grunt.task.registerMultiTask( name, `Test '${ name }' stuff`, function() {

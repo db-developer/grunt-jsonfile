@@ -4,7 +4,7 @@
 const expect    = require( "expect.js" );
 
 ( async function() {
-  const constants = require( "./00.00.constants" );
+  require( "./00.00.constants" );
 
   describe( "05.04.tasks.jsonfile.updateValues.spec.js", () => {
     const jsonfile = require( "../../lib/tasks/jsonfile" );
