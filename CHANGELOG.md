@@ -18,7 +18,7 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
-## [1.3.1] - \<date\>
+## [2.0.0] - \<date\>
 
 ### Changed
 
@@ -33,6 +33,12 @@ All notable changes to this project will be documented in this file.
   down (#9)
 - `AI.md` describes the CommonJS code base instead of TypeScript
 - Removed the unused JSHint configuration (`.jshintrc`)
+- **Breaking:** requires Node.js 24 or later (`engines.node` is now `>=24`)
+- Updated all devDependencies to their latest versions, among them
+  `@babel/core` 8, `grunt-eslint` 27 (ESLint 10), `grunt-nyc-mocha` 2 and
+  `mocha` 12
+- Added `@eslint/js` and `globals` as devDependencies (required by the ESLint
+  configuration since ESLint 10)
 
 ### Fixed
 
