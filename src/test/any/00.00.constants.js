@@ -7,13 +7,13 @@ const promise = new Promise(( resolve, reject ) => {
   const name     = "jsonfile";
   const taskname = "target1";
 
-  // note: this requires a "nyc_mocha.js" file in .conf/grunt (see gruntfile.js)
+  // note: this requires a "nyc_mocha.js" file in .config/grunt (see Gruntfile.js)
   grunt.task.registerMultiTask( name, `Test '${ name }' stuff`, function() {
     const task = this;
     resolve({ name, grunt, task });
   });
 
-  // run registered task using current gruntfile.js
+  // run registered task using current Gruntfile.js
   // FUTURE: find a way to pass in some other config
   grunt.tasks([ name ], undefined, () => {});
 });
