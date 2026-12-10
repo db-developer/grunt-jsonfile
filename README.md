@@ -10,7 +10,7 @@ JSON configuration files during a build process.
 ![Build & Test](https://github.com/db-developer/grunt-jsonfile/actions/workflows/ci.yml/badge.svg)
 [![codecov](https://codecov.io/gh/db-developer/grunt-jsonfile/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-jsonfile)
 
-[\[BOTTOM\]](#updating-template-values) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+[\[BOTTOM\]](#updating-template-values) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 `grunt-jsonfile` is a Grunt plugin designed for projects that need to
 generate multiple JSON configuration files from shared templates. This
@@ -322,4 +322,4 @@ const jsonfile = {
 };
 ```
 
-[\[TOP\]](#grunt-jsonfile) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+[\[TOP\]](#grunt-jsonfile) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
