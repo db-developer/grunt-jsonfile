@@ -60,6 +60,9 @@ All notable changes to this project will be documented in this file.
 
 - The ESLint target names `Gruntfile.js` instead of `gruntfile.js`, so the
   Gruntfile is linted on case-sensitive file systems (#4)
+- ESLint parses the CommonJS sources as `commonjs` instead of `module`:
+  `ecmaVersion` and `sourceType` moved from `parserOptions` to
+  `languageOptions`, where ESLint's flat config reads them (#6)
 
 ## [1.3.0] - 2026-03-06
 
