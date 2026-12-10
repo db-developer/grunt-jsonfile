@@ -14,6 +14,7 @@ module.exports = {
   CHKOUTDATED:  "check_outdated",
   CLEAN:        "clean",
   CONF:         "conf",
+  CONFIG:       "config",
   COPY:         "copy",
   COVERAGE:     "coverage",
   DEFAULT:      "default",

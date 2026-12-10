@@ -15,27 +15,51 @@ const constants = require( "./constants" );
 const tasks     = require( "./tasks"     );
 
 /**
+ *  Error message used when the Grunt instance is missing.
+ *  @constant {string} MSG_GRUNT_EXPECTED
+ *  @default
+ */
+const MSG_GRUNT_EXPECTED = "createTaskFunction: missing parameter 'grunt'";
+
+/**
+ *  Creates the function Grunt calls when the `jsonfile` task runs.
+ *
+ *  The created function marks itself as asynchronous with `this.async()`
+ *  and finishes the task only after `run` has settled, whether `run`
+ *  returns a value, a Promise or throws: with `done()` if it succeeds,
+ *  with `done( false )` after logging the error if it fails.
+ *
+ *  @function module:grunt-jsonfile.createTaskFunction
+ *  @param    {grunt}    grunt - The Grunt instance passed to `run`.
+ *  @param    {Function} [run] - Runs the task; defaults to `tasks.runTask`.
+ *  @returns  {Function} The task function; Grunt calls it with the task as `this`.
+ *  @throws   {TypeError} If `grunt` is missing.
+ */
+module.exports.createTaskFunction = function createTaskFunction( grunt, run ) {
+  if ( ! grunt ) { throw new TypeError( MSG_GRUNT_EXPECTED ); }
+  return function taskFunction() {
+    const task   = this;
+    const done   = task.async();
+    const runner = run ?? tasks.runTask;
+    Promise.resolve().then(() => runner( grunt, task ))
+                     .then((       ) => { done(); },
+                           ( error ) => { grunt.log.error( error ); done( false ); });
+  };
+}
+
+/**
  *  Registers the `jsonfile` Grunt multi task.
  *
  *  Attaches a multitask to the provided Grunt instance using the
  *  configured task name and description from the constants module.
- *  The registered task delegates execution to `tasks.runTask`
- *  and propagates errors via `grunt.fail.fatal`.
+ *  The task function comes from `createTaskFunction`: it delegates to
+ *  `tasks.runTask`; a failed run is logged and fails the task.
  *
- *  @async
  *  @function module:grunt-jsonfile.registerMultiTask
  *  @param    {grunt} grunt - The Grunt instance used to register the multitask.
- *  @returns  {Promise<void>} Resolves once the multitask has been registered.
+ *  @returns  {void}
  */
 module.exports.registerMultiTask = function registerMultiTask( grunt ) {
   grunt.registerMultiTask( constants.TASKNAME, constants.TASKDESCRIPTION,
-    /* istanbul ignore next */ function () {
-      const task = this;
-      try {
-        tasks.runTask( grunt, task );
-      } catch ( error ) {
-        grunt.log.error( error );
-        grunt.fail.fatal( error );
-      }
-    });
+                           module.exports.createTaskFunction( grunt ));
 }

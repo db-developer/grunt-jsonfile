@@ -5,12 +5,12 @@
 "use strict";
 
 const path          = require( "path"            );
-const strings       = require( "./.conf/strings" );
+const strings       = require( "./.config/strings" );
 
 const env = {
   APIDIR:       path.join( `${ strings.DOCS }`, `${ strings.API }.md`  ),
   BUILDDIR:     `${ strings.BUILD }`,
-  CONFDIR:      `${ strings.DOT   }${ strings.CONF }`,
+  CONFDIR:      `${ strings.DOT   }${ strings.CONFIG }`,
   COVERAGEDIR:  path.join( `${ strings.DIST }`, `${ strings.COVERAGE }` ),
   DOCSDIR:      `${ strings.DOCS  }`,
   DISTDIR:      `${ strings.DIST  }`,

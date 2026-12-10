@@ -1,18 +1,16 @@
+# grunt-jsonfile
+
+Use objects or JSON files as templates to create, modify, and distribute
+JSON configuration files during a build process.
 
 [![npm version](https://img.shields.io/npm/v/grunt-jsonfile?color=blue)](https://www.npmjs.com/package/grunt-jsonfile)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![jsdoc](https://img.shields.io/static/v1?label=jsdoc&message=%20api%20&color=blue)](https://jsdoc.app/)
 [![Built with Grunt](https://cdn.gruntjs.com/builtwith.svg)](https://gruntjs.com/)
-[![dependencies](https://img.shields.io/librariesio/release/npm/grunt-jsonfile)](https://libraries.io/)
 ![Build & Test](https://github.com/db-developer/grunt-jsonfile/actions/workflows/ci.yml/badge.svg)
 [![codecov](https://codecov.io/gh/db-developer/grunt-jsonfile/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-jsonfile)
 
-[BOTTOM](#updating-template-values) [AI](AI.md) [CHANGELOG](CHANGELOG.md) [LICENSE](LICENSE)
-
-# grunt-jsonfile
-
-Use objects or JSON files as templates to create, modify, and distribute
-JSON configuration files during a build process.
+[\[BOTTOM\]](#updating-template-values) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
 
 `grunt-jsonfile` is a Grunt plugin designed for projects that need to
 generate multiple JSON configuration files from shared templates. This
@@ -27,38 +25,38 @@ environment‑specific variants through controlled modifications.
 
 Typical use cases include:
 
--   Generating environment-specific configuration files
--   Deriving build artifacts from a common template
--   Injecting build-time values into JSON configuration
--   Removing or overriding properties for specific targets
--   Distributing generated JSON files into build directories
+- Generating environment-specific configuration files
+- Deriving build artifacts from a common template
+- Injecting build-time values into JSON configuration
+- Removing or overriding properties for specific targets
+- Distributing generated JSON files into build directories
 
 Main capabilities:
 
--   Provide JSON templates from files or objects
--   Merge additional values into templates
--   Update existing template values
--   Remove values from templates
--   Generate one or multiple JSON files from a template
--   Use `package.json` or other project JSON files as templates
+- Provide JSON templates from files or objects
+- Merge additional values into templates
+- Update existing template values
+- Remove values from templates
+- Generate one or multiple JSON files from a template
+- Use `package.json` or other project JSON files as templates
 
 ------------------------------------------------------------------------
 
 ## content
 
--   Usage (see further down this page)
-    -   [Getting started guide](#getting-started)
-    -   [Usage and examples](#usage)
--   Developers
-    -   [Testing grunt-jsonfile](docs/grunt.md#testing)
-    -   [Code coverage of tests for
-        grunt-jsonfile](docs/grunt.md#code-coverage)
-    -   [Build grunt-jsonfile from scratch](docs/grunt.md#building)
-    -   [NPM integration of
-        grunt-jsonfile](docs/grunt.md#npm_integration)
-    -   [Frameworks used for testing, building,
-        etc.](docs/frameworks.md)
-    -   [API of package grunt-jsonfile](docs/api.index.md)
+- Usage (see further down this page)
+  - [Getting started guide](#getting-started)
+  - [Usage and examples](#usage)
+- Developers
+  - [Testing grunt-jsonfile](docs/grunt.md#testing)
+  - [Code coverage of tests for
+    grunt-jsonfile](docs/grunt.md#code-coverage)
+  - [Build grunt-jsonfile from scratch](docs/grunt.md#building)
+  - [NPM integration of
+    grunt-jsonfile](docs/grunt.md#npm_integration)
+  - [Frameworks used for testing, building,
+    etc.](docs/frameworks.md)
+  - [API of package grunt-jsonfile](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)\
 [Details on AI assistance during development](AI.md)
@@ -69,8 +67,8 @@ Main capabilities:
 
 This guide assumes familiarity with:
 
--   [npm](https://npmjs.com)\
--   [Grunt](https://gruntjs.com)
+- [npm](https://npmjs.com)\
+- [Grunt](https://gruntjs.com)
 
 ### Installation
 
@@ -129,8 +127,8 @@ inside individual targets.
 
 Templates may be:
 
--   a **path to a JSON file**
--   a **JavaScript object used directly as a template**
+- a **path to a JSON file**
+- a **JavaScript object used directly as a template**
 
 Example defining two templates globally:
 
@@ -229,8 +227,8 @@ path.
 
 Behavior:
 
--   Creates the property if it does not exist
--   Overwrites the value if it exists
+- Creates the property if it does not exist
+- Overwrites the value if it exists
 
 ``` javascript
 const BUILD = "...some path";
@@ -264,10 +262,10 @@ const jsonfile = {
 
 Behavior:
 
--   Adds properties that do not yet exist
--   Updates values of existing properties
--   Removes properties if the merged value is `undefined`
--   Recursively traverses nested objects
+- Adds properties that do not yet exist
+- Updates values of existing properties
+- Removes properties if the merged value is `undefined`
+- Recursively traverses nested objects
 
 ``` javascript
 const BUILD = "...some path";
@@ -299,8 +297,8 @@ const jsonfile = {
 
 Behavior:
 
--   Updates properties that exist
--   Ignores properties that are not present in the template
+- Updates properties that exist
+- Ignores properties that are not present in the template
 
 ``` javascript
 const BUILD = "...some path";
@@ -324,4 +322,4 @@ const jsonfile = {
 };
 ```
 
-[TOP](#grunt-jsonfile) [AI](AI.md) [CHANGELOG](CHANGELOG.md) [LICENSE](LICENSE)
+[\[TOP\]](#grunt-jsonfile) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)

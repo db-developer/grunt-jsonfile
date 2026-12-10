@@ -1,58 +1,108 @@
-[BOTTOM](#029---2021-03-02) [AI](AI.md) [LICENSE](LICENSE) [README](README.md)
-
 # Changelog
+
+[\[BOTTOM\]](#029---2021-03-02) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md) • [\[API\]](docs/api.index.md)
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [Unreleased] - \<date\>
 
 ### Added
 
 - No additions yet
 
+### Changed
+
+- No changes yet
+
 ### Fixed
 
-- No Fixes yet
+- No fixes yet
+
+## [2.0.0] - \<date\>
+
+### Changed
+
+- Moved the configuration folder from `.conf/` to `.config/`
+- Removed the Travis CI configuration (`.travis.yml`)
+- Removed the generated HTML API documentation (`docs/api.html/`) and the
+  obsolete API page `docs/api.md/lib.md`
+- `README.md`, `CHANGELOG.md`, `LICENSE` and `AI.md` follow the templates of
+  the documentation conventions (order of title, badges and navigation;
+  complete navigation lines)
+- Removed the dependencies badge: its data source, Libraries.io, was shut
+  down (#9)
+- `AI.md` describes the CommonJS code base instead of TypeScript
+- Removed the unused JSHint configuration (`.jshintrc`)
+- **Breaking:** requires Node.js 24 or later (`engines.node` is now `>=24`)
+- Updated all devDependencies to their latest versions, among them
+  `@babel/core` 8, `grunt-eslint` 27 (ESLint 10), `grunt-nyc-mocha` 2 and
+  `mocha` 12
+- Added `@eslint/js` and `globals` as devDependencies (required by the ESLint
+  configuration since ESLint 10)
+- The CI and release workflows run on Node.js 24 with current actions and
+  `npx grunt`, as in grunt-nyc-mocha. The release workflow checks that the
+  version matches the release tag and is not yet on npm, packs `build/` with
+  `grunt dist` and publishes that `.tgz`; it no longer runs the default task
+  with `deploy`
+- Moved the GitLab CI configuration from `.gitlab-ci.yml` to
+  `.gitlab/workflows/ci.yml` and set its image to `node:24-alpine`
+- The task function is created by `createTaskFunction` and covered by tests;
+  it is no longer excluded from coverage. It finishes the task with Grunt's
+  `this.async()` callback: a failed run now fails the task with
+  `done( false )` instead of aborting Grunt with `grunt.fail.fatal`, so
+  `--force` applies (#10)
+
+### Fixed
+
+- The ESLint target names `Gruntfile.js` instead of `gruntfile.js`, so the
+  Gruntfile is linted on case-sensitive file systems (#4)
 
 ## [1.3.0] - 2026-03-06
 
-Added links to AI.md, CHANGELOG.md and LICENSE.md for better navigation and documentation.
-Updated package.json to reflect the latest version and dependencies.
-Complete code overhaul to improve performance and maintainability, including refactoring of core modules and optimization of algorithms.
-Added better and more documentation.
+- Added links to AI.md, CHANGELOG.md and LICENSE.md for better navigation and documentation.
+- Updated package.json to reflect the latest version and dependencies.
+- Complete code overhaul to improve performance and maintainability, including refactoring of core modules and optimization of algorithms.
+- Added better and more documentation.
 
 ## [1.2.1] - 2024-07-01
 
 ### Fixed
+
 - Fixed merging of arrays. Arrays will no longer be replaced. Arrays will be concatenated instead.
 
 ## [1.2.0] - 2024-07-01
 
-Updated dependencies (versions) in package.json
-Dropped support for nodejs versions prior 18 see: https://nodejs.org/en/about/releases/
-Changed eslint config file to flat
-Added eslint settings for vscode (using older eslint version than grunt)
-Moved 'old' (conflicting) eslint config files for vscode to .conf/vscode
+- Updated dependencies (versions) in package.json
+- Dropped support for nodejs versions prior 18, see:
+  <https://nodejs.org/en/about/releases/>
+- Changed eslint config file to flat
+- Added eslint settings for vscode (using older eslint version than grunt)
+- Moved 'old' (conflicting) eslint config files for vscode to .conf/vscode
 
 ## [1.1.0] - 2022-02-09
 
-Updated dependencies (versions) in package.json  
-Dropped support for nodejs versions prior 12 see: https://nodejs.org/en/about/releases/  
-Changed filename gruntfile.js to Gruntfile.js to satisfy build process on gitlabrunner 'image: node:latest' (linux) WTF?! (yes, really)
+- Updated dependencies (versions) in package.json
+- Dropped support for nodejs versions prior 12, see:
+  <https://nodejs.org/en/about/releases/>
+- Changed filename gruntfile.js to Gruntfile.js to satisfy build process on
+  gitlabrunner 'image: node:latest' (linux) WTF?! (yes, really)
 
 ## [1.0.0] - 2021-07-27
 
 Update to "stable" major version without breaking changes.
 
 ### Added
+
 - Added CHANGELOG.md
 
 ### Changed
+
 - Switched to "stable" version 1.x
 - README.md set link to CHANGELOG.md
-- package.json set to https://www.slashlib.org/?page_id=504
+- package.json set to <https://www.slashlib.org/?page_id=504>
 
 ### Updates
+
 - Updated various developer dependencies
 
 ## [0.2.9] - 2021-03-02
@@ -62,4 +112,6 @@ Update to "stable" major version without breaking changes.
 - Added CHANGELOG.md
 - Added option EOF
 
-[TOP](#changelog) [AI](AI.md) [LICENSE](LICENSE) [README](README.md)
+[\[TOP\]](#changelog) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md) • [\[API\]](docs/api.index.md)
+
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
