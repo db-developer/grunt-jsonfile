@@ -2,7 +2,11 @@
 ## Modules
 
 * [grunt-jsonfile](api.md/index.md#module_grunt-jsonfile)
-    * [.registerMultiTask(grunt)](api.md/index.md#module_grunt-jsonfile.registerMultiTask) ⇒ <code>Promise.&lt;void&gt;</code>
+    * _static_
+        * [.createTaskFunction(grunt, [run])](api.md/index.md#module_grunt-jsonfile.createTaskFunction) ⇒ <code>function</code>
+        * [.registerMultiTask(grunt)](api.md/index.md#module_grunt-jsonfile.registerMultiTask) ⇒ <code>void</code>
+    * _inner_
+        * [~MSG_GRUNT_EXPECTED](api.md/index.md#module_grunt-jsonfile..MSG_GRUNT_EXPECTED) : <code>string</code>
 * [grunt-jsonfile/constants](api.md/constants.md#module_grunt-jsonfile/constants)
     * [.TASKNAME](api.md/constants.md#module_grunt-jsonfile/constants.TASKNAME) : <code>string</code>
     * [.TASKDESCRIPTION](api.md/constants.md#module_grunt-jsonfile/constants.TASKDESCRIPTION) : <code>string</code>

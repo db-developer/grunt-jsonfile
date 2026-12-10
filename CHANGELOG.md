@@ -51,6 +51,8 @@ All notable changes to this project will be documented in this file.
   `this.async()` callback: a failed run now fails the task with
   `done( false )` instead of aborting Grunt with `grunt.fail.fatal`, so
   `--force` applies (#10)
+- Updated `grunt-jsdoc2md` to 2.0.0 and regenerated the API documentation
+  with it; version 1.x wrote no files, so `docs/` was out of date (#13)
 
 ### Fixed
 
