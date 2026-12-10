@@ -46,6 +46,11 @@ All notable changes to this project will be documented in this file.
   with `deploy`
 - Moved the GitLab CI configuration from `.gitlab-ci.yml` to
   `.gitlab/workflows/ci.yml` and set its image to `node:24-alpine`
+- The task function is created by `createTaskFunction` and covered by tests;
+  it is no longer excluded from coverage. It finishes the task with Grunt's
+  `this.async()` callback: a failed run now fails the task with
+  `done( false )` instead of aborting Grunt with `grunt.fail.fatal`, so
+  `--force` applies (#10)
 
 ### Fixed
 
