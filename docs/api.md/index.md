@@ -56,3 +56,5 @@
 ### grunt-jsonfile~MSG\_GRUNT\_EXPECTED : <code>string</code>
 > Error message used when the Grunt instance is missing.
 
+
+<!-- markdownlint-disable-file -->

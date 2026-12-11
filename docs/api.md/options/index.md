@@ -45,3 +45,5 @@
 >  task configuration.
 
 **See**: module:grunt-jsonfile/options/jsonfile.getTemplateReferenceFromOptions  
+
+<!-- markdownlint-disable-file -->

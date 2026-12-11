@@ -29,3 +29,5 @@
 >  functional responsibility of the task.
 
 **Default**: <code>&quot;Create, modify and distribute jsonfiles.&quot;</code>  
+
+<!-- markdownlint-disable-file -->

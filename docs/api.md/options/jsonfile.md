@@ -129,3 +129,5 @@
 | task | <code>grunt.task</code> | The Grunt task context providing `task.options()`. |
 | templatename | <code>string</code> | The logical template key to resolve. |
 
+
+<!-- markdownlint-disable-file -->

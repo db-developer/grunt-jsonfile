@@ -99,3 +99,5 @@ isPlainObject({})                  // true
 | --- | --- | --- |
 | value | <code>\*</code> | The value to test. |
 
+
+<!-- markdownlint-disable-file -->
