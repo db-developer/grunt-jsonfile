@@ -60,6 +60,9 @@ All notable changes to this project will be documented in this file.
   (`src/lib/`, `src/tasks/`; Node.js globals only), tests (mocha globals) and
   tool configuration; `ignores` is a global ignore now. Fixed the findings: an
   octal literal in `.config/grunt/mkdir.js`, unused bindings in the tests (#5)
+- Updated the outdated devDependencies `@rollup/plugin-commonjs` 29.1.1,
+  `grunt-call-npm` 2, `grunt-check-outdated` 2 and `grunt-jsdoc2md` 2.0.1;
+  `grunt test` failed at `check_outdated` (#19)
 
 ### Fixed
 
