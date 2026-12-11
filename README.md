@@ -55,7 +55,7 @@ Main capabilities:
     grunt-jsonfile](docs/grunt.md#code-coverage)
   - [Build grunt-jsonfile from scratch](docs/grunt.md#building)
   - [NPM integration of
-    grunt-jsonfile](docs/grunt.md#npm_integration)
+    grunt-jsonfile](docs/grunt.md#npm-integration)
   - [Frameworks used for testing, building,
     etc.](docs/frameworks.md)
   - [API of package grunt-jsonfile](docs/api.index.md)
