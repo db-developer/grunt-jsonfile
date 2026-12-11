@@ -72,6 +72,9 @@ All notable changes to this project will be documented in this file.
   instead of copying the hand-maintained `src/package.json`, which was
   removed. The package now declares `engines.node` `>=24` (1.3.0 declared
   `>=20`) and contains `AGENTS.md` and the trimmed `description` (#22)
+- Corrected the JSDoc of `runTask` (it described running nyc and mocha, a
+  leftover from grunt-nyc-mocha) and the Node.js version noted at
+  `getTemplate`; regenerated the API documentation (#25)
 
 ### Fixed
 

@@ -43,7 +43,7 @@ const utils   = require( "../utils"   );
  *  guarantee target isolation and prevent cross-target side effects.
  *
  *  Note:
- *    - Node.js >= 20 is required, as set in package.json engines field.
+ *    - Node.js >= 24 is required, as set in package.json engines field.
  *
  *  @function module:grunt-jsonfile/tasks/jsonfile.getTemplate
  *  @param   {grunt}      grunt
@@ -301,11 +301,22 @@ module.exports.updateValues = function updateValues( destination, source ) {
 }
 
 /**
- *  Return a promise for executing
- *    'node --[node opts] nyc --[nyc opts] mocha --[mocha opts]'
+ *  Run the `jsonfile` task for the current target.
  *
- *  @param  {grunt}       grunt the runtime 'instance' of grunt.
- *  @param  {grunt.task}  task  the current task
+ *  Steps:
+ *
+ *  1. Resolve the JSON template of the target (see `getTemplate`).
+ *  2. Apply the values of the target in this order: `set` (see
+ *     `setValues`), `merge` (see `mergeValues`), `update` (see
+ *     `updateValues`).
+ *  3. Write the result, indented with 2 spaces and followed by the EOF of
+ *     the task options (see `getEOF`), to every path in `dest` (a single
+ *     path or an array of paths; default: `<target>.json`).
+ *
+ *  @function module:grunt-jsonfile/tasks/jsonfile.runTask
+ *  @param   {grunt}      grunt - The Grunt runtime instance.
+ *  @param   {grunt.task} task  - The current Grunt task instance.
+ *  @returns {undefined}
  */
 module.exports.runTask = function runTask( grunt, task ) {
   const targetconfig = task.data || /* istanbul ignore next */ { };
