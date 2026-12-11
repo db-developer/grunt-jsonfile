@@ -7,3 +7,7 @@
 /src/test/tmp/
 /.nyc_output/
 /package-lock.json
+
+# Obsidian (project root is a vault)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
