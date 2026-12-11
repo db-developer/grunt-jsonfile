@@ -83,6 +83,10 @@ All notable changes to this project will be documented in this file.
   `.github/ISSUE_TEMPLATE/bug_report.md`, `docs/contributing.md`,
   `docs/frameworks.md` and `docs/grunt.md`, which allows `<code>` with a
   directive (#31)
+- Updated the developer documentation in `docs/`: `contributing.md` names
+  this project, `grunt.md` describes the current layout, tasks and npm
+  scripts, `frameworks.md` no longer lists webpack; all three use ATX
+  headings. The README links the anchor `#npm-integration` (#33)
 
 ### Fixed
 
