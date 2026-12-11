@@ -63,6 +63,10 @@ All notable changes to this project will be documented in this file.
 - Updated the outdated devDependencies `@rollup/plugin-commonjs` 29.1.1,
   `grunt-call-npm` 2, `grunt-check-outdated` 2 and `grunt-jsdoc2md` 2.0.1;
   `grunt test` failed at `check_outdated` (#19)
+- Moved the tests from `src/test/any/` to `src/test/lib/`, as in the other
+  grunt plugins; `copy:test` copies the test templates from
+  `src/test/templates/` (it pointed to the missing `src/test/template/`);
+  added `AGENTS.md`, adapted to this plugin (#8)
 
 ### Fixed
 

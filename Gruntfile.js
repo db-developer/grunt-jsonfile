@@ -18,8 +18,8 @@ const env = {
   SRCDIR:       `${ strings.SRC   }`,
   STRINGS:      strings,
   TASKSDIR:     path.join( `${ strings.SRC  }`, `${ strings.TASKS }`   ),
-  TEMPLATEDIR:  path.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.TEMPLATE }` ),
-  TESTDIR:      path.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.ANY }` ),
+  TEMPLATEDIR:  path.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.TEMPLATES }` ),
+  TESTDIR:      path.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.LIB }` ),
   TMPDIR:       path.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.TMP }` )
 };
 
@@ -52,7 +52,7 @@ module.exports = function( grunt ) {
   // run deploy: copy current.tgz from dist to _packages_ current.tgz & latest.tgz
   grunt.registerTask( strings.DEPLOY,  [ `${ strings.COPY }:deploy` ]);
 
-  // run dist: clean dist and move current.tgz from cwd to dist
+  // run dist: clean dist and pack build into dist (npm pack --pack-destination)
   grunt.registerTask( strings.DIST,    [ `${ strings.CLEAN }:dist`, `${ strings.CALL_NPM }:pack` ]);
 
   // run docs
