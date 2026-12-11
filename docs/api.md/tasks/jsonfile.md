@@ -10,13 +10,13 @@
     * [.setValues(destination, source)](#module_grunt-jsonfile/tasks/jsonfile.setValues) ⇒ <code>Object</code>
     * [.mergeValues(destination, source)](#module_grunt-jsonfile/tasks/jsonfile.mergeValues) ⇒ <code>Object</code>
     * [.updateValues(destination, source)](#module_grunt-jsonfile/tasks/jsonfile.updateValues) ⇒ <code>Object</code>
-    * [.runTask(grunt, task)](#module_grunt-jsonfile/tasks/jsonfile.runTask)
+    * [.runTask(grunt, task)](#module_grunt-jsonfile/tasks/jsonfile.runTask) ⇒ <code>undefined</code>
 
 
 <br><a name="module_grunt-jsonfile/tasks/jsonfile.getTemplate"></a>
 
 ### grunt-jsonfile/tasks/jsonfile.getTemplate(grunt, task, targetconfig) ⇒ <code>Object</code>
-> Resolve the effective JSON template for a grunt-jsonfile target.> >  Resolution strategy:> >  1. If no template is defined for the target, an empty object literal>     is returned.> >  2. If `targetconfig.template` is an object literal, a deep clone of>     that object is returned.> >  3. If `targetconfig.template` is a string:>     a) It is resolved against `options.templates`.>     b) If the resolved value is an object, a deep clone is returned.>     c) If the resolved value is of unsupported type, or if resolution>        fails, the original string will be treated as a file path.> >  Returned objects are deep-cloned using `structuredClone` in order to>  guarantee target isolation and prevent cross-target side effects.> >  Note:>    - Node.js >= 20 is required, as set in package.json engines field.
+> Resolve the effective JSON template for a grunt-jsonfile target.> >  Resolution strategy:> >  1. If no template is defined for the target, an empty object literal>     is returned.> >  2. If `targetconfig.template` is an object literal, a deep clone of>     that object is returned.> >  3. If `targetconfig.template` is a string:>     a) It is resolved against `options.templates`.>     b) If the resolved value is an object, a deep clone is returned.>     c) If the resolved value is of unsupported type, or if resolution>        fails, the original string will be treated as a file path.> >  Returned objects are deep-cloned using `structuredClone` in order to>  guarantee target isolation and prevent cross-target side effects.> >  Note:>    - Node.js >= 24 is required, as set in package.json engines field.
 
 **Returns**: <code>Object</code> - A JSON object template.  
 
@@ -76,12 +76,12 @@
 
 <br><a name="module_grunt-jsonfile/tasks/jsonfile.runTask"></a>
 
-### grunt-jsonfile/tasks/jsonfile.runTask(grunt, task)
-> Return a promise for executing>    'node --[node opts] nyc --[nyc opts] mocha --[mocha opts]'
+### grunt-jsonfile/tasks/jsonfile.runTask(grunt, task) ⇒ <code>undefined</code>
+> Run the `jsonfile` task for the current target.> >  Steps:> >  1. Resolve the JSON template of the target (see `getTemplate`).>  2. Apply the values of the target in this order: `set` (see>     `setValues`), `merge` (see `mergeValues`), `update` (see>     `updateValues`).>  3. Write the result, indented with 2 spaces and followed by the EOF of>     the task options (see `getEOF`), to every path in `dest` (a single>     path or an array of paths; default: `<target>.json`).
 
 
 | Param | Type | Description |
 | --- | --- | --- |
-| grunt | <code>grunt</code> | the runtime 'instance' of grunt. |
-| task | <code>grunt.task</code> | the current task |
+| grunt | <code>grunt</code> | The Grunt runtime instance. |
+| task | <code>grunt.task</code> | The current Grunt task instance. |
 

@@ -25,7 +25,7 @@
     * [.setValues(destination, source)](api.md/tasks/jsonfile.md#module_grunt-jsonfile/tasks/jsonfile.setValues) ⇒ <code>Object</code>
     * [.mergeValues(destination, source)](api.md/tasks/jsonfile.md#module_grunt-jsonfile/tasks/jsonfile.mergeValues) ⇒ <code>Object</code>
     * [.updateValues(destination, source)](api.md/tasks/jsonfile.md#module_grunt-jsonfile/tasks/jsonfile.updateValues) ⇒ <code>Object</code>
-    * [.runTask(grunt, task)](api.md/tasks/jsonfile.md#module_grunt-jsonfile/tasks/jsonfile.runTask)
+    * [.runTask(grunt, task)](api.md/tasks/jsonfile.md#module_grunt-jsonfile/tasks/jsonfile.runTask) ⇒ <code>undefined</code>
 * [grunt-jsonfile/utils](api.md/utils.md#module_grunt-jsonfile/utils)
     * [.isPlainObject(value)](api.md/utils.md#module_grunt-jsonfile/utils.isPlainObject) ⇒ <code>boolean</code>
     * [.isPrimitive(value)](api.md/utils.md#module_grunt-jsonfile/utils.isPrimitive) ⇒ <code>boolean</code>
