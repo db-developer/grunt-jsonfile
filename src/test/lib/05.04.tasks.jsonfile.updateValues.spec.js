@@ -138,6 +138,13 @@ const expect    = require( "expect.js" );
           expect(dest).to.eql({ a: 9, b: "new" });
       });
 
+      it("should add properties that do not exist in destination", () => {
+          const dest = { a: 5, n: { x: 1 }};
+          const src  = { b: "new", n: { y: 2 }};
+          jsonfile.updateValues(dest, src);
+          expect(dest).to.eql({ a: 5, b: "new", n: { x: 1, y: 2 }});
+      });
+
       it("should handle empty source and leave destination unchanged", () => {
           const dest = { a: 1 };
           const src  = {};

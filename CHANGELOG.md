@@ -77,6 +77,8 @@ All notable changes to this project will be documented in this file.
   `getTemplate`; regenerated the API documentation (#25)
 - Removed the ten unused test templates in `src/test/templates/`; no test
   read them (#27)
+- `README.md` documents the requirements (Node.js, Grunt) and the
+  versioning: the public interface and how changes are classified (#29)
 
 ### Fixed
 
@@ -85,6 +87,9 @@ All notable changes to this project will be documented in this file.
 - ESLint parses the CommonJS sources as `commonjs` instead of `module`:
   `ecmaVersion` and `sourceType` moved from `parserOptions` to
   `languageOptions`, where ESLint's flat config reads them (#6)
+- `README.md` described `update` as changing only existing properties; it
+  adds missing properties like `merge` and differs from it in how it
+  updates arrays. A test pins this behavior (#29)
 
 ## [1.3.0] - 2026-03-06
 
