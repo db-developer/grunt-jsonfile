@@ -87,6 +87,10 @@ All notable changes to this project will be documented in this file.
   this project, `grunt.md` describes the current layout, tasks and npm
   scripts, `frameworks.md` no longer lists webpack; all three use ATX
   headings. The README links the anchor `#npm-integration` (#33)
+- Text files are checked out with LF on every platform
+  (`* text=auto eol=lf` in `.gitattributes`). The sources no longer have
+  CRLF on Windows, so the generated API documentation no longer contains
+  lone CRs: Git treats it as text again and shows its diffs (#36)
 
 ### Fixed
 
