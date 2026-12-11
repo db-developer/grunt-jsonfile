@@ -6,6 +6,7 @@
 
 const path          = require( "path"            );
 const strings       = require( "./.config/strings" );
+const manifest      = require( "./.config/tools/manifest" );
 
 const env = {
   APIDIR:       path.join( `${ strings.DOCS }`, `${ strings.API }.md`  ),
@@ -37,7 +38,12 @@ module.exports = function( grunt ) {
   // run lint and all tests by default before packaging
   grunt.registerTask( strings.BUILD,   [ strings.ESLINT,   `${ strings.CLEAN }:build`,
                                          strings.MKDIR,    `${ strings.COPY  }:build`,
-                                         strings.BUILDRO ]);
+                                         strings.MANIFEST, strings.BUILDRO ]);
+
+  // write build/package.json from the root package.json (see .config/tools/manifest.js)
+  grunt.registerTask( strings.MANIFEST, "Write the manifest of the package into build/", () => {
+    manifest.writeManifest( grunt, strings.PKGJSON, path.join( env.BUILDDIR, strings.PKGJSON ));
+  });
 
   // run rollup (there can be targets for webpack and rollup, but for now just rollup)
   grunt.registerTask( strings.BUILDRO, [ strings.ROLLUP  ]);

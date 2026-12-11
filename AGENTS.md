@@ -40,9 +40,6 @@ paths).
   - `src/lib/`: the internal implementation (task registration, options,
     reading templates and changing their values, utilities). Its modules
     are not part of the public API.
-  - `src/package.json`: the hand-maintained manifest of the published
-    package (see below). Keep `version`, `engines` and `files` in step
-    with the root `package.json`.
 - Tests live in `src/test/lib/`. Templates live in `src/test/templates/`
   (JSON files); `grunt test` copies them into `src/test/tmp/`, the folder
   for temporary working files. The task tests write their output files
@@ -55,10 +52,12 @@ paths).
   `build/lib/index.js` (CommonJS, minified, inline source map; `fs`, `os`
   and `path`, also with the `node:` prefix, stay external).
   `src/tasks/*.js` is copied into `build/tasks/`, together with the root
-  documentation files, `LICENSE`, `docs/` and `src/package.json` as
-  `build/package.json`. The plugin cannot write its own manifest with its
-  own task, so the build copies it instead of generating it. `build/` is
-  the package root. `grunt dist` packs it into `dist/*.tgz`. No build
+  documentation files, `LICENSE` and `docs/`. The task `manifest` writes
+  `build/package.json` from the root `package.json` without `scripts`,
+  `devDependencies` and `peerDependencies`. The plugin cannot write its
+  own manifest with its own task, so the build tool
+  `.config/tools/manifest.js` does it; the root `package.json` is the only
+  manifest to maintain. `build/` is the package root. `grunt dist` packs it into `dist/*.tgz`. No build
   results belong in the project root.
 - There are no runtime dependencies.
 
@@ -111,7 +110,7 @@ in `.config/grunt/*.js`.
 - Lint: `npx grunt eslint` (ESLint with `.config/eslint/eslint.config.js`).
   `test`, `build` and `docs` run it as well. There is no automatic fix task.
 - Build: `npx grunt build` (ESLint, cleans `build/`, `mkdir`, copies,
-  including `src/package.json`, then Rollup; see section 1).
+  `manifest` writes `build/package.json`, then Rollup; see section 1).
 - API documentation: `npx grunt docs` (ESLint, then jsdoc2md from `src/lib/`
   to `docs/api.md/` and `docs/api.index.md`). Run it
   whenever JSDoc comments change, and commit `docs/` together with the code
@@ -202,6 +201,9 @@ in `.config/grunt/*.js`.
   `*.spec.js`. proxyquire is not a dependency here.
 - Test input files belong in `src/test/templates/`; tests read them from
   `src/test/tmp/`, where `grunt test` copies them.
+- Build tools in `.config/tools/` are tested in stage 00
+  (`src/test/lib/00.10.config.tools.manifest.spec.js`). `.config/` is
+  excluded from coverage, so these tests do not count towards the 100 %.
 - Coverage must stay at 100 % for lines, statements, functions and branches
   (`npx grunt coverage`). Exclude code from coverage
   (`/* istanbul ignore next */`) only where it cannot be reached in a test,

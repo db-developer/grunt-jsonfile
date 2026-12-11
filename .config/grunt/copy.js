@@ -20,11 +20,6 @@ module.exports  = function ( grunt, options ) {
           dest:     `${ options.BUILDDIR }/`
         },{
           expand:   true,
-          cwd:      `${ options.SRCDIR }`,
-          src:      [ "package.json" ],
-          dest:     `${ options.BUILDDIR }/`
-        },{
-          expand:   true,
           cwd:      `${ options.DOCSDIR }`,
           src:      [ "**/*.md" ],
           dest:     `${ options.BUILDDIR }/docs/`
