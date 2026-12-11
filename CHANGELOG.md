@@ -79,6 +79,10 @@ All notable changes to this project will be documented in this file.
   read them (#27)
 - `README.md` documents the requirements (Node.js, Grunt) and the
   versioning: the public interface and how changes are classified (#29)
+- The hand-written Markdown files are lint-clean (markdownlint):
+  `.github/ISSUE_TEMPLATE/bug_report.md`, `docs/contributing.md`,
+  `docs/frameworks.md` and `docs/grunt.md`, which allows `<code>` with a
+  directive (#31)
 
 ### Fixed
 

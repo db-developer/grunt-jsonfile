@@ -2,7 +2,7 @@
 
 This guide assumes, that you are familiar with the use of [git](https://git-scm.com/ "Homepage of GIT"), [npm](https://npmjs.com "Homepage of npm") and [grunt](https://gruntjs.com "Homepage of grunt").  
 
-1. git fork [grunt-jsonfile plugin for grunt](https://github.com/db-developer/grunt-jsonfile) (https://github.com/db-developer/grunt-jsonfile.git)
+1. git fork [grunt-jsonfile plugin for grunt](https://github.com/db-developer/grunt-jsonfile) (<https://github.com/db-developer/grunt-jsonfile.git>)
 2. cd into forked grunt-jsonfile directory
 3. open a shell
 4. make sure your environment knows about the paths to nodejs
@@ -39,4 +39,7 @@ All grunt tasks can be run by npm. See the <code>script</code> section of <code>
 * <code>npm run test</code> for running tests.
 
 ### feedback ###
+
 Do you feel this guide is missing essential information? Found any typos or amused by the translation? Please do not hesitate to file an issue on github!
+
+<!-- markdownlint-configure-file { "MD033": { "allowed_elements": [ "code" ] } } -->
