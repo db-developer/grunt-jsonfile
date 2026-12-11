@@ -58,6 +58,7 @@ Main capabilities:
     grunt-jsonfile](docs/grunt.md#npm-integration)
   - [Frameworks used for testing, building,
     etc.](docs/frameworks.md)
+  - [Obsidian vault and its plugins](docs/obsidian.md)
   - [API of package grunt-jsonfile](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)\
