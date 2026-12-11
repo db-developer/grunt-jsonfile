@@ -238,3 +238,5 @@
 | grunt | <code>grunt</code> | The Grunt runtime instance. |
 | task | <code>grunt.task</code> | The current Grunt task instance. |
 
+
+<!-- markdownlint-disable-file -->

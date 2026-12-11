@@ -30,3 +30,5 @@
     * [.isPlainObject(value)](api.md/utils.md#module_grunt-jsonfile/utils.isPlainObject) ⇒ <code>boolean</code>
     * [.isPrimitive(value)](api.md/utils.md#module_grunt-jsonfile/utils.isPrimitive) ⇒ <code>boolean</code>
     * [.isString(value)](api.md/utils.md#module_grunt-jsonfile/utils.isString) ⇒ <code>boolean</code>
+
+<!-- markdownlint-disable-file -->

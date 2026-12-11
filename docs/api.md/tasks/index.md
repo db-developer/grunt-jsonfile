@@ -11,3 +11,5 @@
 > Public API function that runs a grunt task.
 
 **See**: module:grunt-jsonfile/tasks/jsonfile.runTask  
+
+<!-- markdownlint-disable-file -->
