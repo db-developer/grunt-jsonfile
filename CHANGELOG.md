@@ -67,6 +67,11 @@ All notable changes to this project will be documented in this file.
   grunt plugins; `copy:test` copies the test templates from
   `src/test/templates/` (it pointed to the missing `src/test/template/`);
   added `AGENTS.md`, adapted to this plugin (#8)
+- The build writes `build/package.json` from the root `package.json` with
+  the build tool `.config/tools/manifest.js` (Grunt task `manifest`)
+  instead of copying the hand-maintained `src/package.json`, which was
+  removed. The package now declares `engines.node` `>=24` (1.3.0 declared
+  `>=20`) and contains `AGENTS.md` and the trimmed `description` (#22)
 
 ### Fixed
 
