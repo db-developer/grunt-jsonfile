@@ -10,7 +10,7 @@ JSON configuration files during a build process.
 ![Build & Test](https://github.com/db-developer/grunt-jsonfile/actions/workflows/ci.yml/badge.svg)
 [![codecov](https://codecov.io/gh/db-developer/grunt-jsonfile/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-jsonfile)
 
-[\[BOTTOM\]](#updating-template-values) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+[\[BOTTOM\]](#versioning) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 `grunt-jsonfile` is a Grunt plugin designed for projects that need to
 generate multiple JSON configuration files from shared templates. This
@@ -45,8 +45,10 @@ Main capabilities:
 ## content
 
 - Usage (see further down this page)
+  - [Requirements](#requirements)
   - [Getting started guide](#getting-started)
   - [Usage and examples](#usage)
+  - [Versioning](#versioning)
 - Developers
   - [Testing grunt-jsonfile](docs/grunt.md#testing)
   - [Code coverage of tests for
@@ -60,6 +62,13 @@ Main capabilities:
 
 [Changelog](CHANGELOG.md)\
 [Details on AI assistance during development](AI.md)
+
+------------------------------------------------------------------------
+
+## requirements
+
+- Node.js \>= 24
+- Grunt 1.x
 
 ------------------------------------------------------------------------
 
@@ -293,12 +302,16 @@ const jsonfile = {
 
 ### updating template values
 
-`update` modifies **only existing properties** in the template.
+`update` works like `merge`, but replaces arrays element by element
+instead of appending missing values.
 
 Behavior:
 
-- Updates properties that exist
-- Ignores properties that are not present in the template
+- Updates properties that exist and adds properties that do not exist
+- Removes properties if the updated value is `undefined`
+- Recursively traverses nested objects
+- Updates arrays by index: a value replaces the element at the same index,
+  `undefined` removes it, and indexes beyond the end are appended
 
 ``` javascript
 const BUILD = "...some path";
@@ -316,10 +329,50 @@ const jsonfile = {
 
     update: {
       pname1: "fun",
-      xproperty: "ignored"
+      xproperty: "added"
     }
   }
 };
 ```
+
+The task applies the values of a target in the order `set`, `merge`,
+`update`.
+
+------------------------------------------------------------------------
+
+## versioning
+
+`grunt-jsonfile` follows [Semantic Versioning](https://semver.org/).
+
+The public interface of the plugin is:
+
+- the task name `jsonfile` and its registration with
+  `grunt.loadNpmTasks( "grunt-jsonfile" )`
+- the task options `EOF` and `templates`, and the target properties
+  `template`, `set`, `merge`, `update` and `dest` documented in section
+  [usage](#usage), together with their defaults
+- the documented behavior: how templates are resolved, how `set`, `merge`
+  and `update` change them and in which order, and that the result is
+  written as JSON indented with 2 spaces to every path in `dest`
+- the supported Node.js and Grunt versions (see
+  [requirements](#requirements))
+
+Not part of the public interface:
+
+- the modules in `src/lib/` and the API documentation generated from them
+- the log messages of the task
+
+Changes are classified as follows:
+
+- **Major:** removing or renaming the task, an option or a target
+  property; changing a documented default or the documented behavior of
+  `set`, `merge` or `update`; changing the format of the written files;
+  raising the minimum Node.js or Grunt version.
+- **Minor:** new options or target properties, additional accepted values
+  for an option; marking an option as deprecated without removing it.
+- **Patch:** bug fixes that restore documented behavior; documentation;
+  internal changes in `src/lib/` and changes to build and tests that leave
+  the public interface unchanged; updates of `devDependencies`.
+- In doubt, a change is major.
 
 [\[TOP\]](#grunt-jsonfile) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
