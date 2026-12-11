@@ -75,6 +75,8 @@ All notable changes to this project will be documented in this file.
 - Corrected the JSDoc of `runTask` (it described running nyc and mocha, a
   leftover from grunt-nyc-mocha) and the Node.js version noted at
   `getTemplate`; regenerated the API documentation (#25)
+- Removed the ten unused test templates in `src/test/templates/`; no test
+  read them (#27)
 
 ### Fixed
 

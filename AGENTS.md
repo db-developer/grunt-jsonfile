@@ -40,10 +40,12 @@ paths).
   - `src/lib/`: the internal implementation (task registration, options,
     reading templates and changing their values, utilities). Its modules
     are not part of the public API.
-- Tests live in `src/test/lib/`. Templates live in `src/test/templates/`
-  (JSON files); `grunt test` copies them into `src/test/tmp/`, the folder
-  for temporary working files. The task tests write their output files
-  into `src/test/tmp/` as well.
+- Tests live in `src/test/lib/`. Optional templates live in
+  `src/test/templates/` (there are none at the moment; the tests define
+  their templates inline in `src/test/lib/00.00.constants.js`);
+  `grunt test` copies them into `src/test/tmp/`, the folder for temporary
+  working files. The task tests write their output files into
+  `src/test/tmp/` as well.
 - `.config/grunt/jsonfile.js` is a test configuration: the test helper
   `src/test/lib/00.00.constants.js` registers its own `jsonfile` task and
   runs it with this configuration (target `target1`) to get a real Grunt
