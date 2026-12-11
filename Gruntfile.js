@@ -52,7 +52,7 @@ module.exports = function( grunt ) {
   // run deploy: copy current.tgz from dist to _packages_ current.tgz & latest.tgz
   grunt.registerTask( strings.DEPLOY,  [ `${ strings.COPY }:deploy` ]);
 
-  // run dist: clean dist and move current.tgz from cwd to dist
+  // run dist: clean dist and pack build into dist (npm pack --pack-destination)
   grunt.registerTask( strings.DIST,    [ `${ strings.CLEAN }:dist`, `${ strings.CALL_NPM }:pack` ]);
 
   // run docs
