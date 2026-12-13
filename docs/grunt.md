@@ -28,13 +28,13 @@ jsdoc2md generates the API documentation from the JSDoc comments in <code>src/li
 
 <code>grunt build</code> lints the code, bundles <code>src/lib</code> with Rollup and writes the package, including its <code>package.json</code>, into the directory <code>build</code>.
 <code>grunt dist</code> packs <code>build</code> into <code>dist/grunt-jsonfile-&lt;version&gt;.tgz</code>; run <code>grunt build</code> first.
-<code>grunt all</code> runs <code>test</code>, <code>docs</code>, <code>build</code>, <code>dist</code> and <code>deploy</code>; <code>deploy</code> copies the <code>.tgz</code> to <code>../../_packages_</code>, outside the repository.
+<code>grunt all</code> runs <code>test</code>, <code>docs</code>, <code>build</code> and <code>dist</code>.
 
 ## npm integration
 
 All grunt tasks can be run by npm. See the <code>scripts</code> section of <code>package.json</code>. Open a shell, make sure the environment is set, cd into the forked grunt-jsonfile directory and run:
 
-- <code>npm run all</code> for a complete run of <code>grunt all</code> (tests, api docs, build, package and deploy).
+- <code>npm run all</code> for a complete run of <code>grunt all</code> (tests, api docs, build and package).
 - <code>npm run build</code> for building the package into <code>build</code>.
 - <code>npm run coverage</code> for running code coverage.
 - <code>npm run docs</code> for generating the api docs.

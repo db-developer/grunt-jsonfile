@@ -122,9 +122,8 @@ in `.config/grunt/*.js`.
   Run `build` first: it creates `dist/`, which `npm pack` does not
   create. It produces the `.tgz` locally for inspection or local
   installation; it is not a release.
-- Run `npx grunt deploy`, `npx grunt all` and `npx grunt` without a task
-  (default: `all`) only when I ask for it explicitly: `deploy` copies the
-  `.tgz` to `../../_packages_/`, outside this repository.
+- Run `npx grunt all` and `npx grunt` without a task (default: `all`) only
+  when I ask for it explicitly.
 - Markdown is linted with markdownlint, which runs outside the project (it
   is not a Grunt task).
 - Scripted edits (the same change in many files) follow this order:
