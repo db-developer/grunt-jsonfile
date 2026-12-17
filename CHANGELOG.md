@@ -23,18 +23,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Updated the devDependency `grunt-jsdoc2md` to ^2.1.1 and regenerated the API
-  documentation: every page ends with a markdownlint directive and has LF
-  line endings (#38)
-- Updated the devDependencies `grunt-call-npm` to ^2.0.1,
-  `grunt-check-outdated` to ^2.1.1 and `grunt-nyc-mocha` to ^2.0.2 (#40)
-- Updated the devDependency `@babel/core` to ^8.1.7 (#42)
-- Removed the Grunt task `deploy`, which copied the tgz to a directory
-  outside the repository; `all` now runs `test`, `docs`, `build` and
-  `dist` (#49)
-- Updated the devDependencies `@babel/core` to ^8.1.8,
-  `@rollup/plugin-commonjs` to ^29.1.2 and `grunt-jsdoc2md` to ^3.0.0;
-  the generated API documentation is unchanged (#56)
+- No changes yet
 
 ## [2.0.0] - 2026-12-11
 
