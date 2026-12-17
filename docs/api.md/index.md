@@ -3,6 +3,9 @@
 
 ## grunt-jsonfile
 > lib/index.js: grunt-jsonfile
+> 
+>  Package interface of grunt-jsonfile<br />
+>  All static members of this module are available for 3rd party access.
 
 
 * [grunt-jsonfile](#module_grunt-jsonfile)
