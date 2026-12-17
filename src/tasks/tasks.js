@@ -1,6 +1,9 @@
 /**
  *  tasks/tasks.js: grunt tasks
  *
+ *  Public interface: the Grunt entry point, loaded by
+ *  `grunt.loadNpmTasks()`.
+ *
  *  @module tasks
  *
  *//*
