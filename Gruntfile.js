@@ -33,7 +33,7 @@ module.exports = function( grunt ) {
 
   // run lint and all tests by default before packaging
   grunt.registerTask( strings.ALL,     [ strings.TEST, strings.DOCS, strings.BUILD,
-                                         strings.DIST, strings.DEPLOY ]);
+                                         strings.DIST ]);
 
   // run lint and all tests by default before packaging
   grunt.registerTask( strings.BUILD,   [ strings.ESLINT,   `${ strings.CLEAN }:build`,
@@ -54,9 +54,6 @@ module.exports = function( grunt ) {
 
   // run default
   grunt.registerTask( strings.DEFAULT, [ strings.ALL ]);
-
-  // run deploy: copy current.tgz from dist to _packages_ current.tgz & latest.tgz
-  grunt.registerTask( strings.DEPLOY,  [ `${ strings.COPY }:deploy` ]);
 
   // run dist: clean dist and pack build into dist (npm pack --pack-destination)
   grunt.registerTask( strings.DIST,    [ `${ strings.CLEAN }:dist`, `${ strings.CALL_NPM }:pack` ]);
