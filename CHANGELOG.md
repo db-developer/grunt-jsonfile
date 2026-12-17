@@ -31,6 +31,9 @@ All notable changes to this project will be documented in this file.
 - Removed the Grunt task `deploy`, which copied the tgz to a directory
   outside the repository; `all` now runs `test`, `docs`, `build` and
   `dist` (#49)
+- Updated the devDependencies `@babel/core` to ^8.1.8,
+  `@rollup/plugin-commonjs` to ^29.1.2 and `grunt-jsdoc2md` to ^3.0.0;
+  the generated API documentation is unchanged (#56)
 
 ## [2.0.0] - 2026-12-11
 
