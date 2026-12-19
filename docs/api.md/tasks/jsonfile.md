@@ -230,7 +230,9 @@
 >  1. Validate the configuration of the target (see `getTargetConfig`) and
 >     the task options (see `getOptions`), before any file is read or
 >     written.
->  2. Resolve the JSON template of the target (see `getTemplate`).
+>  2. Resolve the JSON template of the target (see `getTemplate`). A file
+>     may contain any JSON value, but the steps `set`, `merge` and `update`
+>     need a plain object.
 >  3. Apply the values of the target in this order: `set` (see
 >     `setValues`), `merge` (see `mergeValues`), `update` (see
 >     `updateValues`).
@@ -241,7 +243,8 @@
 **Throws**:
 
 - <code>TypeError</code> If an option or a property of the target has an
-                      invalid value (#101).
+                      invalid value (#101), or if a step is set and the
+                      template is not a plain object (#114).
 
 
 | Param | Type | Description |

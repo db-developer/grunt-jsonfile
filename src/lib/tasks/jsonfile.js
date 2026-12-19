@@ -19,6 +19,7 @@
  */
 "use strict";
 
+const util    = require( "node:util"  );
 const options = require( "../options" );
 const utils   = require( "../utils"   );
 
@@ -60,7 +61,7 @@ module.exports.getTemplate = function getTemplate( grunt, task, targetconfig ) {
   }
 
   const resolved = options.getTemplateReferenceFromOptions( grunt, task, reference );
-  return ( resolved === null ) ? grunt.file.readJSON( reference ) : structuredClone( resolved );
+  return ( resolved === undefined ) ? grunt.file.readJSON( reference ) : structuredClone( resolved );
 };
 /**
  *  Assigns all enumerable own properties from `source` to `destination`.
@@ -303,7 +304,9 @@ module.exports.updateValues = function updateValues( destination, source ) {
  *  1. Validate the configuration of the target (see `getTargetConfig`) and
  *     the task options (see `getOptions`), before any file is read or
  *     written.
- *  2. Resolve the JSON template of the target (see `getTemplate`).
+ *  2. Resolve the JSON template of the target (see `getTemplate`). A file
+ *     may contain any JSON value, but the steps `set`, `merge` and `update`
+ *     need a plain object.
  *  3. Apply the values of the target in this order: `set` (see
  *     `setValues`), `merge` (see `mergeValues`), `update` (see
  *     `updateValues`).
@@ -316,12 +319,19 @@ module.exports.updateValues = function updateValues( destination, source ) {
  *  @param   {grunt.task} task  - The current Grunt task instance.
  *  @returns {undefined}
  *  @throws  {TypeError} If an option or a property of the target has an
- *                       invalid value (#101).
+ *                       invalid value (#101), or if a step is set and the
+ *                       template is not a plain object (#114).
  */
 module.exports.runTask = function runTask( grunt, task ) {
   const targetconfig = options.getTargetConfig( task );
   const eof          = options.getEOF( task );
   const jsontemplate = module.exports.getTemplate( grunt, task, targetconfig );
+  const step         = [ "set", "merge", "update" ].find(( name ) => targetconfig[ name ]);
+
+  if ( step && ! utils.isPlainObject( jsontemplate )) {
+       throw new TypeError( `Target '${ task.target }': '${ step }' needs a plain object, ` +
+         `but template '${ targetconfig.template }' contains ${ util.inspect( jsontemplate )}` );
+  }
 
   if ( targetconfig.set    ) { module.exports.setValues(    jsontemplate, targetconfig.set    ); }
   if ( targetconfig.merge  ) { module.exports.mergeValues(  jsontemplate, targetconfig.merge  ); }
