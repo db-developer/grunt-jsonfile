@@ -173,10 +173,7 @@ system-neutral:
   never with a hand-written separator.
 - Paths that the plugin or its build composes from fixed relative segments,
   and that may become part of a glob pattern, are built with
-  `path.posix.join`. The directories in `Gruntfile.js` still use
-  `path.join`; issue
-  [#46](https://github.com/db-developer/grunt-jsonfile/issues/46) changes
-  them.
+  `path.posix.join`, for example the directories in `Gruntfile.js`.
 - Glob patterns and paths in generated output (Markdown links, the API
   index) always use `/`.
 - Code that splits input paths accepts `/` and `\`, and its tests cover
