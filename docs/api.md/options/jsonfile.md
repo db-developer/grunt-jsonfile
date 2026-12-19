@@ -14,14 +14,14 @@
 
 
 * [grunt-jsonfile/options/jsonfile](#module_grunt-jsonfile/options/jsonfile)
-    * [.getOptions(grunt, task)](#module_grunt-jsonfile/options/jsonfile.getOptions) ⇒ <code>Object</code>
-    * [.getEOF(grunt, task)](#module_grunt-jsonfile/options/jsonfile.getEOF) ⇒ <code>string</code>
+    * [.getOptions(task)](#module_grunt-jsonfile/options/jsonfile.getOptions) ⇒ <code>Object</code>
+    * [.getEOF(task)](#module_grunt-jsonfile/options/jsonfile.getEOF) ⇒ <code>string</code>
     * [.getTemplateReferenceFromOptions(grunt, task, templatename)](#module_grunt-jsonfile/options/jsonfile.getTemplateReferenceFromOptions) ⇒ <code>Object</code> \| <code>null</code>
 
 
 <br><a name="module_grunt-jsonfile/options/jsonfile.getOptions"></a>
 
-### grunt-jsonfile/options/jsonfile.getOptions(grunt, task) ⇒ <code>Object</code>
+### grunt-jsonfile/options/jsonfile.getOptions(task) ⇒ <code>Object</code>
 > Returns the effective configuration object for the current `jsonfile`
 >  Grunt task invocation.
 > 
@@ -44,20 +44,19 @@
 > 
 >  Error behavior:
 > 
->    - Throws if `task` is `undefined` or if `task.options`
+>    - Throws if `task` is `undefined` or `null`, or if `task.options`
 >      is not callable (runtime error when invoking `task.options()`).
 
 **Returns**: <code>Object</code> - A new object containing the merged task configuration.  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| grunt | <code>grunt</code> | The active Grunt runtime instance.                                 (Currently unused but part of the public API.) |
 | task | <code>grunt.task</code> | The Grunt task context providing `task.options()`. |
 
 
 <br><a name="module_grunt-jsonfile/options/jsonfile.getEOF"></a>
 
-### grunt-jsonfile/options/jsonfile.getEOF(grunt, task) ⇒ <code>string</code>
+### grunt-jsonfile/options/jsonfile.getEOF(task) ⇒ <code>string</code>
 > Resolves the effective end-of-file (EOF) sequence for the current
 >  `jsonfile` task invocation.
 > 
@@ -75,15 +74,14 @@
 > 
 >  Error behavior:
 > 
->    - Throws if `task` is `undefined` or does not expose a callable
->      `options()` function (propagated from `getOptions`).
+>    - Throws if `task` is `undefined` or `null`, or does not expose a
+>      callable `options()` function (propagated from `getOptions`).
 
 **Returns**: <code>string</code> - The platform-specific end-of-line sequence (`os.EOL`)
                         if enabled; otherwise an empty string.  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| grunt | <code>grunt</code> | The active Grunt runtime instance.                                 (Currently unused but required by API.) |
 | task | <code>grunt.task</code> | The Grunt task context providing `task.options()`. |
 
 

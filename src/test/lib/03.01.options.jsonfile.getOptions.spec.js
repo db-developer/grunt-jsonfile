@@ -26,10 +26,10 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
           expect( error ).to.be.an( Error );
         });
     });
-    it( "should be callable with arguments 'grunt' and 'task'", () => {
-        expect(() => { jsonfile.getOptions( env.grunt, env.task ); }).not.to.throwException();
-        // console.log( jsonfile.getOptions( env.grunt, env.task ));
-        expect( JSON.stringify( jsonfile.getOptions( env.grunt, env.task )) === JSON.stringify( options )).to.be.ok();
+    it( "should be callable with argument 'task'", () => {
+        expect(() => { jsonfile.getOptions( env.task ); }).not.to.throwException();
+        // console.log( jsonfile.getOptions( env.task ));
+        expect( JSON.stringify( jsonfile.getOptions( env.task )) === JSON.stringify( options )).to.be.ok();
     });
   });
   describe( "Testing function 'getOptions' of module 'options/jsonfile' (mocked)", () => {
@@ -38,7 +38,7 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
           options: () => ({})
         };
 
-        const result = jsonfile.getOptions({}, mockTask);
+        const result = jsonfile.getOptions( mockTask );
 
         expect(result).to.be.an("object");
         expect(result).to.eql({ EOF: false });
@@ -49,7 +49,7 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
           options: () => ({ EOF: true })
         };
 
-        const result = jsonfile.getOptions({}, mockTask);
+        const result = jsonfile.getOptions( mockTask );
 
         expect(result.EOF).to.be(true);
     });
@@ -59,7 +59,7 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
           options: () => ({ custom: 123 })
         };
 
-        const result = jsonfile.getOptions({}, mockTask);
+        const result = jsonfile.getOptions( mockTask );
 
         expect(result.custom).to.be(123);
         expect(result.EOF).to.be(false);
@@ -70,10 +70,10 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
           options: () => ({ EOF: true })
         };
 
-        const result1 = jsonfile.getOptions({}, mockTask);
+        const result1 = jsonfile.getOptions( mockTask );
         expect(result1.EOF).to.be(true);
 
-        const result2 = jsonfile.getOptions({}, { options: () => ({}) });
+        const result2 = jsonfile.getOptions({ options: () => ({}) });
         expect(result2.EOF).to.be(false);
     });
 
@@ -82,8 +82,8 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
           options: () => ({})
         };
 
-        const result1 = jsonfile.getOptions({}, mockTask);
-        const result2 = jsonfile.getOptions({}, mockTask);
+        const result1 = jsonfile.getOptions( mockTask );
+        const result2 = jsonfile.getOptions( mockTask );
 
         expect(result1 === result2).to.be(false);
     });
@@ -95,15 +95,23 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
           options: () => ({ nested })
         };
 
-        const result = jsonfile.getOptions({}, mockTask);
+        const result = jsonfile.getOptions( mockTask );
 
         expect(result.nested).to.be(nested);
     });
 
     it( "should throw if task is missing", () => {
         expect(() => {
-          jsonfile.getOptions({}, undefined);
+          jsonfile.getOptions( undefined );
         }).to.throwException();
+    });
+
+    it( "should throw if task is null", () => {
+        expect(() => {
+          jsonfile.getOptions( null );
+        }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
+        });
     });
 
     it( "should throw if task.options is not a function", () => {
@@ -112,7 +120,7 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
         };
 
         expect(() => {
-          jsonfile.getOptions({}, mockTask);
+          jsonfile.getOptions( mockTask );
         }).to.throwException();
     });
   });

@@ -336,7 +336,7 @@ module.exports.runTask = function runTask( grunt, task ) {
   }
 
   let destinations = targetconfig.dest || /* istanbul ignore next */ `${ task.target }.json`;
-  let eof          = options.getEOF( grunt, task );
+  let eof          = options.getEOF( task );
   if ( ! Array.isArray( destinations )) { destinations = [ destinations ]; }
   destinations.forEach( function( destfile ) {
     grunt.file.write( destfile, JSON.stringify( jsontemplate, null, 2 ) + eof );

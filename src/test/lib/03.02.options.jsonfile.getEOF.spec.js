@@ -26,10 +26,10 @@ describe( "03.02.options.jsonfile.getEOF.spec.js", () => {
           expect( error ).to.be.an( Error );
         });
     });
-    it( "should be callable with arguments 'grunt' and 'task'", () => {
-        expect(() => { jsonfile.getEOF( env.grunt, env.task ); }).not.to.throwException();
-        // console.log( jsonfile.getEOF( env.grunt, env.task ));
-        expect( jsonfile.getEOF( env.grunt, env.task ) === os.EOL ).to.be.ok();
+    it( "should be callable with argument 'task'", () => {
+        expect(() => { jsonfile.getEOF( env.task ); }).not.to.throwException();
+        // console.log( jsonfile.getEOF( env.task ));
+        expect( jsonfile.getEOF( env.task ) === os.EOL ).to.be.ok();
     });
   });
   describe( "Testing function 'getEOF' of module 'options/jsonfile' (mocked)", () => {
@@ -38,7 +38,7 @@ describe( "03.02.options.jsonfile.getEOF.spec.js", () => {
           options: () => ({ EOF: false })
         };
 
-        const result = jsonfile.getEOF({}, mockTask);
+        const result = jsonfile.getEOF( mockTask );
         expect(result).to.be("");
     });
 
@@ -47,7 +47,7 @@ describe( "03.02.options.jsonfile.getEOF.spec.js", () => {
           options: () => ({ EOF: true })
         };
 
-        const result = jsonfile.getEOF({}, mockTask);
+        const result = jsonfile.getEOF( mockTask );
         expect(result).to.be(os.EOL);
     });
 
@@ -56,7 +56,7 @@ describe( "03.02.options.jsonfile.getEOF.spec.js", () => {
           options: () => ({})
         };
 
-        const result = jsonfile.getEOF({}, mockTask);
+        const result = jsonfile.getEOF( mockTask );
         expect(result).to.be("");
     });
 
@@ -65,14 +65,22 @@ describe( "03.02.options.jsonfile.getEOF.spec.js", () => {
           options: () => ({ custom: 123, EOF: true })
         };
 
-        const result = jsonfile.getEOF({}, mockTask);
+        const result = jsonfile.getEOF( mockTask );
         expect(result).to.be(os.EOL);
     });
 
     it( "should throw if task is undefined", () => {
         expect(() => {
-          jsonfile.getEOF({}, undefined);
+          jsonfile.getEOF( undefined );
         }).to.throwException();
+    });
+
+    it( "should throw if task is null", () => {
+        expect(() => {
+          jsonfile.getEOF( null );
+        }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
+        });
     });
 
     it( "should throw if task.options is not a function", () => {
@@ -81,7 +89,7 @@ describe( "03.02.options.jsonfile.getEOF.spec.js", () => {
         };
 
         expect(() => {
-          jsonfile.getEOF({}, mockTask);
+          jsonfile.getEOF( mockTask );
         }).to.throwException();
     });
   });
