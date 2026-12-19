@@ -131,6 +131,29 @@ describe( "05.03.tasks.jsonfile.mergeValues.spec.js", () => {
         expect( JSON.stringify( destination ) === JSON.stringify({ a: [ 1, 2, 3 ]}) ).to.be.ok();
     });
 
+    it( "should keep duplicates of the destination array and their order (#110)", () => {
+        const destination = { a: [ 1, 1, 2 ], b: [ 1, 1, 2 ], c: [ 2, 1, 2 ], d: [ null, null ]};
+        const source      = { a: [ 3 ],       b: [ 1, 3 ],    c: [ ],         d: [ null, 3 ]};
+
+        jsonfile.mergeValues( destination, source );
+
+        expect( destination.a ).to.eql([ 1, 1, 2, 3 ]);
+        expect( destination.b ).to.eql([ 1, 1, 2, 3 ]);
+        expect( destination.c ).to.eql([ 2, 1, 2 ]);
+        expect( destination.d ).to.eql([ null, null, 3 ]);
+    });
+
+    it( "should append a value only once if the source array repeats it (#110)", () => {
+        const destination = { a: [ 1 ], b: [ ]};
+        const source      = { a: [ 3, 3 ], b: [ NaN, NaN ]};
+
+        jsonfile.mergeValues( destination, source );
+
+        expect( destination.a ).to.eql([ 1, 3 ]);
+        expect( destination.b.length ).to.be( 1 );
+        expect( destination.b[0] ).to.be.a( "number" );
+    });
+
     it( "should replace primitive with object", () => {
         const destination = { a: 1 };
         const source      = { a: { b: 2 }};

@@ -123,8 +123,11 @@ module.exports.setValues = function setValues( destination, source ) {
  *     `SameValueZero` comparison semantics (the same behavior as
  *     `Array.prototype.includes`). As a result:
  *
+ *        - The elements of the destination array stay unchanged and in
+ *          their order, including duplicates.
  *        - Primitive values already present in the destination array
  *          are not inserted again.
+ *        - A value that `source` repeats is appended only once.
  *        - Object values are considered identical only if they refer
  *          to the same object reference.
  *        - Structurally equal but different object instances are
@@ -144,14 +147,14 @@ module.exports.setValues = function setValues( destination, source ) {
  *  - `destination` must be a plain object.
  *  - `source` must be a plain object.
  *  - Nested objects are merged recursively.
- *  - Arrays are merged with duplicate prevention rather than
+ *  - Arrays are merged by appending missing values rather than by
  *    simple concatenation.
  *  - Replacement values are cloned using `structuredClone`.
  *
  *  The merge implementation is designed to behave predictably for
  *  JSON-compatible data structures and has explicit handling for
  *  common edge cases such as nested merges, deletion semantics,
- *  array deduplication, and structured cloning constraints.
+ *  appending to arrays, and structured cloning constraints.
  *
  *  @function module:grunt-jsonfile/tasks/jsonfile.mergeValues
  *  @param   {Object} destination - The target object that will receive merged values.
@@ -181,7 +184,7 @@ module.exports.mergeValues = function mergeValues( destination, source ) {
          module.exports.mergeValues(dstVal, srcVal);
     }
     else if (Array.isArray(dstVal) && Array.isArray(srcVal)) {
-         destination[key] = Array.from(new Set([...dstVal, ...srcVal]));
+         destination[key] = [...dstVal, ...new Set(srcVal).difference(new Set(dstVal))];
     }
     else destination[key] = structuredClone(srcVal);
   });
