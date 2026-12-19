@@ -67,15 +67,15 @@ not only for defects in the code. External reasons count as well:
 - building with an outdated tool (e.g. Rollup, ESLint, mocha)
 - depending on an outdated library
 
-A failing test run reports this early, before a commit, and not after a
+A failing test reports this early, in the pull request, and not after a
 version was built with outdated tools. The release workflow runs
 `npx grunt test` as well, so no version is published while a dependency is
-outdated. The CI runs `npx grunt coverage`, without this check.
+outdated.
 
 ### Consequences
 
-- `npx grunt test` and the release workflow can fail without a change to
-  the code, when a dependency publishes a new version.
+- CI can fail without a change to the code, when a dependency publishes a
+  new version.
 - `package-lock.json` is committed, so `npm install` installs the locked
   versions. A new patch or minor release of a devDependency is enough to
   make `check_outdated` fail until the lockfile is updated.
