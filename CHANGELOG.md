@@ -52,6 +52,12 @@ This file records every change that affects users of the package, including chan
 - Removed the field `engineStrict` from `package.json`; npm has ignored it
   since npm 3. `engines.node` stays at `>=24` (#75)
 
+### Fixed
+
+- A target that names a JSON file in `template` works again without
+  `options.templates`. Since 1.3.0 the task failed with `No templates
+  defined in options` (#102)
+
 ## [2.0.0] - 2026-12-11
 
 ### Changed

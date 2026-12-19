@@ -1,6 +1,7 @@
 /**
  *  © 2026, slashlib.org.
  */
+const { inspect } = require( "util" );
 const expect = require( "expect.js" );
 const constants = require( "./00.00.constants" );
 
@@ -42,16 +43,26 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
 
   describe( "Testing function 'getTemplateReferenceFromOptions' (mocked)", () => {
 
-    it( "should throw if options.templates is not defined", () => {
-        const mockTask = {
-          options: () => ({})
-        };
+    // without named templates the caller reads the string as a file path (#102)
+    [
+      [ "not set",   {                      }],
+      [ "undefined", { templates: undefined }],
+      [ "null",      { templates: null      }]
+    ].forEach(([ title, options ]) => {
+      it( `should return null if options.templates is ${ title }`, () => {
+          const result = jsonfile.getTemplateReferenceFromOptions({ }, { options: () => options }, "x" );
+          expect( result ).to.be( null );
+      });
+    });
 
-        const mockGrunt = {};
-
-        expect(() => {
-          jsonfile.getTemplateReferenceFromOptions(mockGrunt, mockTask, "x");
-        }).to.throwException();
+    [ true, false, 0, 1, "", "x", [ ], () => { }].forEach(( templates ) => {
+      it( `should throw if options.templates is invalid: ${ inspect( templates )}`, () => {
+          expect(() => {
+            jsonfile.getTemplateReferenceFromOptions({ }, { options: () => ({ templates })}, "x" );
+          }).to.throwException(( error ) => {
+            expect( error.message ).to.contain( "No templates defined in options" );
+          });
+      });
     });
 
     it( "should return null if template name does not exist", () => {

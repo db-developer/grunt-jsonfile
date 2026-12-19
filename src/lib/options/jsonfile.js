@@ -111,7 +111,9 @@ module.exports.getEOF = function getEOF( task ) {
  *  Resolution behavior:
  *
  *    1. The given `templatename` is used as key in `options.templates`.
- *    2. If no template with that name exists, `null` is returned.
+ *    2. If no template with that name exists, or if `options.templates`
+ *       is not set, `undefined` or `null`, `null` is returned. The caller
+ *       then treats the name as a file path (#102).
  *    3. If the resolved template value is a string, it is interpreted
  *       as a file path and loaded via `grunt.file.readJSON(...)`.
  *    4. If the resolved value is a plain object literal, it is returned
@@ -124,7 +126,8 @@ module.exports.getEOF = function getEOF( task ) {
  *
  *    - Throws if `task` is `undefined` or does not provide a callable
  *      `options()` function (propagated from `getOptions`).
- *    - Throws if `options.templates` is not a plain object.
+ *    - Throws if `options.templates` is set to anything else than a plain
+ *      object, `undefined` or `null`.
  *    - Throws if the resolved template value is neither a plain object
  *      nor a string.
  *    - Throws if `grunt.file.readJSON` fails (e.g. invalid path or
@@ -135,12 +138,15 @@ module.exports.getEOF = function getEOF( task ) {
  *  @param    {grunt.task}  task         - The Grunt task context providing `task.options()`.
  *  @param    {string}      templatename - The logical template key to resolve.
  *  @returns  {Object|null} The resolved template object, or `null` if no template
- *                          with the given name exists.
+ *                          with the given name exists or no templates are defined.
  */
 module.exports.getTemplateReferenceFromOptions = function getTemplateReferenceFromOptions( grunt, task, templatename ) {
   const options = module.exports.getOptions( task );
 
-  if ( !utils.isPlainObject( options.templates )) { 
+  if ( options.templates === undefined || options.templates === null ) {
+       return null;
+  }
+  else if ( !utils.isPlainObject( options.templates )) {
        throw new Error( `No templates defined in options. Cannot resolve template named '${ templatename }'.` );
   }
 
