@@ -54,7 +54,8 @@ paths).
   `.config/rollup/rollup.config.cjs`; the input and output file come from
   `.config/grunt/call_rollup.js`.
   `src/tasks/*.js` is copied into `build/tasks/`, together with the root
-  documentation files, `LICENSE` and `docs/`. The task `manifest` writes
+  documentation files and `LICENSE`; `docs/` is not part of the package.
+  The task `manifest` writes
   `build/package.json` from the root `package.json` without `scripts`,
   `devDependencies` and `peerDependencies`. The plugin cannot write its
   own manifest with its own task, so the build tool

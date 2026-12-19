@@ -28,7 +28,6 @@
     "tsconfig.json"
   ],
   "files": [
-    "docs",
     "tasks",
     "lib",
     "AGENTS.md",
