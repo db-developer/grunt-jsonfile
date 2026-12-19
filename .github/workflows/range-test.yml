@@ -1,0 +1,102 @@
+# Range test workflow.
+# Runs only by hand (workflow_dispatch). It tests the ends of the version
+# ranges that the package promises and ci.yml does not cover: a newer Node.js
+# version, and the lowest supported Grunt version (peerDependencies), the
+# latter also with the packed plugin in an empty project. It never publishes
+# anything.
+
+name: Range test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    name: Node.js 26
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests including coverage (check_outdated, ESLint, mocha)
+        run: npx grunt test
+
+      - name: Build
+        run: npx grunt build
+
+  grunt:
+    name: Grunt 1.0.0
+    runs-on: ubuntu-latest
+    env:
+      GRUNT_VERSION: 1.0.0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+
+      - name: Install dependencies
+        run: npm ci
+
+      # npm does not link the command "grunt" of Grunt 1.0.0: its "bin" points
+      # to a nested grunt-cli, which npm installs flat. The rebuild links it.
+      - name: Install the lowest supported Grunt version
+        run: |
+          npm install --no-save "grunt@$GRUNT_VERSION"
+          npm rebuild grunt-cli
+          npx grunt --version | grep -F "grunt v$GRUNT_VERSION"
+
+      - name: Run tests including coverage (ESLint, mocha)
+        run: npx grunt coverage
+
+      - name: Build and pack
+        run: |
+          npx grunt build
+          npx grunt dist
+
+      - name: Install the packed plugin in an empty project
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          echo '{ "name": "consumer", "version": "1.2.3", "private": true }' > package.json
+          cat > Gruntfile.js <<'EOF'
+          module.exports = function( grunt ) {
+            grunt.initConfig({ jsonfile: {
+              options: { templates: { pkg: "package.json" }},
+              valid:   { template: "pkg", dest: [ "out/a.json", "out/b.json" ],
+                         set: { version: "2.0.0" }, merge: { list: [ 1 ] }},
+              invalid: { template: "missing", dest: "out/invalid.json" }
+            }});
+            grunt.loadNpmTasks( "grunt-jsonfile" );
+          };
+          EOF
+          npm install "grunt@$GRUNT_VERSION" "$GITHUB_WORKSPACE"/dist/*.tgz
+          npm rebuild grunt-cli
+
+      - name: Run the packed plugin
+        working-directory: ${{ runner.temp }}/consumer
+        run: |
+          npx grunt --version | grep -F "grunt v$GRUNT_VERSION"
+          npx grunt jsonfile:valid
+          node -e 'const p = require( "./out/a.json" ); assert.deepStrictEqual([ p.name, p.version, p.list ], [ "consumer", "2.0.0", [ 1 ]])'
+          cmp out/a.json out/b.json
+          if npx grunt jsonfile:invalid; then
+            echo "The invalid target must fail." && exit 1
+          fi
+          test ! -e out/invalid.json
