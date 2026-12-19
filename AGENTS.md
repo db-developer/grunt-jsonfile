@@ -48,8 +48,8 @@ paths).
   runs it with this configuration (target `target1`) to get a real Grunt
   task object. Do not change it.
 - Every tool builds into `build/`: Rollup bundles `src/lib/index.js` into
-  `build/lib/index.js` (CommonJS, minified, inline source map; `fs`, `os`
-  and `path`, also with the `node:` prefix, stay external). The task
+  `build/lib/index.js` (CommonJS, minified, inline source map; `fs`, `os`,
+  `path` and `util`, also with the `node:` prefix, stay external). The task
   `call_rollup` of `grunt-call-rollup` runs it with
   `.config/rollup/rollup.config.cjs`; the input and output file come from
   `.config/grunt/call_rollup.js`.
