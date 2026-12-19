@@ -24,7 +24,8 @@ This file records every change that affects users of the package, including chan
 
 ### Fixed
 
-- No fixes yet
+- `merge` no longer removes duplicates that an array of the template
+  contains. The README describes how `merge` treats arrays (#110)
 
 ### Security
 

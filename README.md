@@ -386,6 +386,33 @@ const jsonfile = {
 };
 ```
 
+If the template and `merge` both have an array for a property, `merge`
+appends the values that the array of the template does not contain:
+
+- The elements of the template stay unchanged and in their order, including
+  duplicates
+- A value that the array of `merge` repeats is appended only once
+- Objects and arrays are compared by reference, not by content: an object
+  that equals an object of the template is appended as well
+
+``` javascript
+const jsonfile = {
+  target1: {
+    template: {
+      numbers: [ 1, 1, 2 ],
+      objects: [{ id: 1 }]
+    },
+
+    dest: "build/file.json",
+
+    merge: {
+      numbers: [ 2, 3, 3 ],   // result: [ 1, 1, 2, 3 ]
+      objects: [{ id: 1 }]    // result: [{ id: 1 }, { id: 1 }]
+    }
+  }
+};
+```
+
 ------------------------------------------------------------------------
 
 ### updating template values
