@@ -68,4 +68,33 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
         }).not.to.throwException(/* ( error ) => { console.log( error )} */);
     });
   });
+  describe( "Testing function 'runTask' with a file path in 'template' and no named templates (#102)", () => {
+    const dest = "./src/test/tmp/templatefile.json";
+
+    [
+      [ "not set",   {                      }],
+      [ "undefined", { templates: undefined }],
+      [ "null",      { templates: null      }]
+    ].forEach(([ title, options ]) => {
+      it( `should write the content of the file if options.templates is ${ title }`, () => {
+          const task = { options: () => options, target: "target", data: { template: "package.json", dest }};
+          if ( env.grunt.file.exists( dest )) { env.grunt.file.delete( dest ); }
+          jsonfile.runTask( env.grunt, task );
+          expect( env.grunt.file.readJSON( dest )).to.eql( env.grunt.file.readJSON( "package.json" ));
+      });
+    });
+    it( "should pass on the error of grunt if the file cannot be read, and write nothing", () => {
+        const failure = new Error( "cannot read" );
+        const calls   = [ ];
+        const grunt   = { file: {
+          readJSON: ( path ) => { calls.push( `read ${ path }`  ); throw failure; },
+          write:    ( path ) => { calls.push( `write ${ path }` ); }
+        }};
+        const task    = { options: () => ({ }), target: "target", data: { template: "missing.json", dest }};
+        expect(() => { jsonfile.runTask( grunt, task ); }).to.throwException(( error ) => {
+          expect( error ).to.be( failure );
+        });
+        expect( calls ).to.eql([ "read missing.json" ]);
+    });
+  });
 });

@@ -36,8 +36,10 @@ const utils   = require( "../utils"   );
  *  3. If `targetconfig.template` is a string:
  *     a) It is resolved against `options.templates`.
  *     b) If the resolved value is an object, a deep clone is returned.
- *     c) If the resolved value is of unsupported type, or if resolution
- *        fails, the original string will be treated as a file path.
+ *     c) If no template with that name exists, or if `options.templates`
+ *        is not set, the string is treated as a file path.
+ *     d) If the named template or `options.templates` is of an
+ *        unsupported type, an error is thrown.
  *
  *  Returned objects are deep-cloned using `structuredClone` in order to
  *  guarantee target isolation and prevent cross-target side effects.
