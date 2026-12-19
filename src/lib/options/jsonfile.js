@@ -57,16 +57,14 @@ const OPTIONS = { EOF: false }
  *
  *  Error behavior:
  *
- *    - Throws if `task` is `undefined` or if `task.options`
+ *    - Throws if `task` is `undefined` or `null`, or if `task.options`
  *      is not callable (runtime error when invoking `task.options()`).
  *
  *  @function module:grunt-jsonfile/options/jsonfile.getOptions
- *  @param    {grunt}      grunt - The active Grunt runtime instance.
- *                                 (Currently unused but part of the public API.)
- *  @param    {grunt.task} task  - The Grunt task context providing `task.options()`.
+ *  @param    {grunt.task} task - The Grunt task context providing `task.options()`.
  *  @returns  {Object}     A new object containing the merged task configuration.
  */
-module.exports.getOptions = function getOptions( grunt, task ) {
+module.exports.getOptions = function getOptions( task ) {
   return Object.assign({ }, OPTIONS, task.options());
 }
 
@@ -88,18 +86,16 @@ module.exports.getOptions = function getOptions( grunt, task ) {
  *
  *  Error behavior:
  *
- *    - Throws if `task` is `undefined` or does not expose a callable
- *      `options()` function (propagated from `getOptions`).
+ *    - Throws if `task` is `undefined` or `null`, or does not expose a
+ *      callable `options()` function (propagated from `getOptions`).
  *
  *  @function module:grunt-jsonfile/options/jsonfile.getEOF
- *  @param    {grunt}      grunt - The active Grunt runtime instance.
- *                                 (Currently unused but required by API.)
- *  @param    {grunt.task} task  - The Grunt task context providing `task.options()`.
+ *  @param    {grunt.task} task - The Grunt task context providing `task.options()`.
  *  @returns  {string}     The platform-specific end-of-line sequence (`os.EOL`)
  *                         if enabled; otherwise an empty string.
  */
-module.exports.getEOF = function getEOF( grunt, task ) {
-  const options = module.exports.getOptions( grunt, task );
+module.exports.getEOF = function getEOF( task ) {
+  const options = module.exports.getOptions( task );
   return options.EOF ? os.EOL : EMPTY;
 }
 
@@ -142,7 +138,7 @@ module.exports.getEOF = function getEOF( grunt, task ) {
  *                          with the given name exists.
  */
 module.exports.getTemplateReferenceFromOptions = function getTemplateReferenceFromOptions( grunt, task, templatename ) {
-  const options = module.exports.getOptions( grunt, task );
+  const options = module.exports.getOptions( task );
 
   if ( !utils.isPlainObject( options.templates )) { 
        throw new Error( `No templates defined in options. Cannot resolve template named '${ templatename }'.` );

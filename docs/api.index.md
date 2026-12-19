@@ -15,8 +15,8 @@
     * [.getEOF()](api.md/options/index.md#module_grunt-jsonfile/options.getEOF)
     * [.getTemplateReferenceFromOptions()](api.md/options/index.md#module_grunt-jsonfile/options.getTemplateReferenceFromOptions)
 * [grunt-jsonfile/options/jsonfile](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile)
-    * [.getOptions(grunt, task)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getOptions) ⇒ <code>Object</code>
-    * [.getEOF(grunt, task)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getEOF) ⇒ <code>string</code>
+    * [.getOptions(task)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getOptions) ⇒ <code>Object</code>
+    * [.getEOF(task)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getEOF) ⇒ <code>string</code>
     * [.getTemplateReferenceFromOptions(grunt, task, templatename)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getTemplateReferenceFromOptions) ⇒ <code>Object</code> \| <code>null</code>
 * [grunt-jsonfile/tasks](api.md/tasks/index.md#module_grunt-jsonfile/tasks)
     * [.runTask()](api.md/tasks/index.md#module_grunt-jsonfile/tasks.runTask)
