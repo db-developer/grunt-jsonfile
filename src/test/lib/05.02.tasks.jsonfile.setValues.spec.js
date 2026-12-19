@@ -66,15 +66,21 @@ describe( "05.02.tasks.jsonfile.setValues.spec.js", () => {
 
     // === Error handling: invalid types ===
     it( "should throw TypeError if destination is not a plain object", () => {
-        expect(() => jsonfile.setValues(null, { a: 1 })).to.throwException(TypeError);
-        expect(() => jsonfile.setValues(42, { a: 1 })).to.throwException(TypeError);
-        expect(() => jsonfile.setValues([], { a: 1 })).to.throwException(TypeError);
+        [ null, 42, [] ].forEach(( dest ) => {
+          expect(() => jsonfile.setValues(dest, { a: 1 })).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.be( "set values: Destination must be a plain object." );
+          });
+        });
     });
 
     it( "should throw TypeError if source is not a plain object", () => {
-        const dest = {};
-        expect(() => jsonfile.setValues(dest, 42)).to.throwException(TypeError);
-        expect(() => jsonfile.setValues(dest, [])).to.throwException(TypeError);
+        [ 42, [] ].forEach(( src ) => {
+          expect(() => jsonfile.setValues({}, src)).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.be( "set values: Source must be a plain object." );
+          });
+        });
     });
 
     it( "should accept objects without a prototype as destination and source (#101)", () => {
@@ -88,21 +94,18 @@ describe( "05.02.tasks.jsonfile.setValues.spec.js", () => {
     it( "should throw if source contains non-clonable value (e.g., function)", () => {
         const dest = {};
         const src = { a: () => {} };
-        expect(() => jsonfile.setValues(dest, src)).to.throwException();
-    });
-
-    it( "should throw if source contains non-clonable value (e.g., function)", () => {
-        const dest = {};
-        const src = { fn: () => {} };
-
-        expect(() => jsonfile.setValues(dest, src)).to.throwException();
+        expect(() => jsonfile.setValues(dest, src)).to.throwException(( error ) => {
+          expect( error.name ).to.be( "DataCloneError" );
+        });
     });
 
     it( "should throw if source contains non-clonable value (e.g., symbol)", () => {
         const dest = {};
         const src = { s: Symbol("x") };
 
-        expect(() => jsonfile.setValues(dest, src)).to.throwException();
+        expect(() => jsonfile.setValues(dest, src)).to.throwException(( error ) => {
+          expect( error.name ).to.be( "DataCloneError" );
+        });
     });
   });
 });

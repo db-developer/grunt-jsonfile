@@ -159,7 +159,7 @@ describe( "10.00.index.spec.js", () => {
   });
 
   describe( "Testing function 'registerMultiTask' of module 'lib (lib/index)'", () => {
-    it( "should be callable without arguments", () => {
+    it( "should be callable with argument 'grunt'", () => {
         expect(() => { index.registerMultiTask( env.grunt ); }).not.to.throwException();
     });
   });

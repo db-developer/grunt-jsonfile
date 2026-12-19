@@ -30,10 +30,11 @@ describe( "05.03.tasks.jsonfile.mergeValues.spec.js", () => {
         expect(() => { jsonfile.mergeValues( destination, undefined ); }).to.throwException();
         expect(() => { jsonfile.mergeValues( destination, null      ); }).to.throwException();
     });
-    it( "should be callable with 'source' { } and 'destionation' {undefined|null}", () => {
+    it( "should add a value to an empty 'destination'", () => {
         const destination = { };
         const source      = { dummy: "value" };
         expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
+        expect( destination ).to.eql({ dummy: "value" });
     });
     it( "should be callable with 'destination' { 1 } and 'source' { 1 }", () => {
         const destination = { hurz: "to be deleted" };
@@ -84,13 +85,13 @@ describe( "05.03.tasks.jsonfile.mergeValues.spec.js", () => {
         const destination = { hurz: { gnarf: "fun" }};
         const source      = { hurz: { test:  "out of fun" }};
         expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
-        // expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
+        expect( destination ).to.eql({ hurz: { gnarf: "fun", test: "out of fun" }});
     });
     it( "should be callable with 'destination' { 6 } and 'source' { 7 }", () => {
         const destination = { hurz: () => { }};
         const source      = { hurz: "blubb"  };
         expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
-        // expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
+        expect( destination ).to.eql({ hurz: "blubb" });
     });
   });
 
@@ -238,14 +239,18 @@ describe( "05.03.tasks.jsonfile.mergeValues.spec.js", () => {
         const target    = {};
         const container = { a: () => {} };
 
-        expect(() => { jsonfile.mergeValues( target, container )}).to.throwException();
+        expect(() => { jsonfile.mergeValues( target, container )}).to.throwException(( error ) => {
+          expect( error.name ).to.be( "DataCloneError" );
+        });
     });
 
     it( "should throw if structuredClone encounters symbol values", () => {
         const target    = {};
         const container = { a: Symbol( "test" ) };
 
-        expect(() => { jsonfile.mergeValues( target, container )}).to.throwException();
+        expect(() => { jsonfile.mergeValues( target, container )}).to.throwException(( error ) => {
+          expect( error.name ).to.be( "DataCloneError" );
+        });
     });
 
     it( "should handle deeply nested merges with arrays and objects combined", () => {
