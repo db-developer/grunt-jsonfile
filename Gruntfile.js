@@ -8,20 +8,21 @@ const path          = require( "path"            );
 const strings       = require( "./.config/strings" );
 const manifest      = require( "./.config/tools/manifest" );
 
+// posix.join: these paths become part of glob patterns (see docs/grunt.md, "System-neutral paths")
 const env = {
-  APIDIR:       path.join( `${ strings.DOCS }`, `${ strings.API }.md`  ),
+  APIDIR:       path.posix.join( `${ strings.DOCS }`, `${ strings.API }.md`  ),
   BUILDDIR:     `${ strings.BUILD }`,
   CONFDIR:      `${ strings.DOT   }${ strings.CONFIG }`,
-  COVERAGEDIR:  path.join( `${ strings.DIST }`, `${ strings.COVERAGE }` ),
+  COVERAGEDIR:  path.posix.join( `${ strings.DIST }`, `${ strings.COVERAGE }` ),
   DOCSDIR:      `${ strings.DOCS  }`,
   DISTDIR:      `${ strings.DIST  }`,
-  LIBDIR:       path.join( `${ strings.SRC  }`, `${ strings.LIB }`     ),
+  LIBDIR:       path.posix.join( `${ strings.SRC  }`, `${ strings.LIB }`     ),
   SRCDIR:       `${ strings.SRC   }`,
   STRINGS:      strings,
-  TASKSDIR:     path.join( `${ strings.SRC  }`, `${ strings.TASKS }`   ),
-  TEMPLATEDIR:  path.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.TEMPLATES }` ),
-  TESTDIR:      path.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.LIB }` ),
-  TMPDIR:       path.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.TMP }` )
+  TASKSDIR:     path.posix.join( `${ strings.SRC  }`, `${ strings.TASKS }`   ),
+  TEMPLATEDIR:  path.posix.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.TEMPLATES }` ),
+  TESTDIR:      path.posix.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.LIB }` ),
+  TMPDIR:       path.posix.join( `${ strings.SRC  }`, `${ strings.TEST  }`, `${ strings.TMP }` )
 };
 
 const GRUNTCONFDIR = path.join( process.cwd(), env.CONFDIR, strings.GRUNT );
@@ -45,7 +46,7 @@ module.exports = function( grunt ) {
     manifest.writeManifest( grunt, strings.PKGJSON, path.join( env.BUILDDIR, strings.PKGJSON ));
   });
 
-  // run rollup (there can be targets for webpack and rollup, but for now just rollup)
+  // run rollup
   grunt.registerTask( strings.BUILDRO, [ strings.CALL_ROLLUP ]);
 
   // run coverage (required by travis)
