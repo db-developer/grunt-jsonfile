@@ -1,47 +1,224 @@
-# make targets of Gruntfile.js and package.json
+# Grunt tasks
 
-This guide assumes, that you are familiar with the use of [git](https://git-scm.com/ "Homepage of GIT"), [npm](https://npmjs.com "Homepage of npm") and [grunt](https://gruntjs.com "Homepage of grunt").
+[\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-1. git fork [grunt-jsonfile plugin for grunt](https://github.com/db-developer/grunt-jsonfile) (<https://github.com/db-developer/grunt-jsonfile.git>)
-2. cd into the forked grunt-jsonfile directory
-3. open a shell
-4. make sure your environment knows about the path to Node.js (version 24 or later)
-5. run <code>npm install</code>
+This guide describes how to test and build `grunt-jsonfile` from its
+sources. It assumes that you are familiar with [git](https://git-scm.com/),
+[npm](https://www.npmjs.com/) and [Grunt](https://gruntjs.com/).
 
-## testing
+## Getting started
 
-The code of grunt-jsonfile is tested with [mocha](https://mochajs.org/ "Homepage of mocha") and [expect.js](https://github.com/Automattic/expect.js); [nyc](https://istanbul.js.org/ "Homepage of istanbul") measures the code coverage in the same run. The tests are located in the directory <code>src/test/lib</code>.
-Open a shell to run the tests, make sure the environment is set, cd into the forked grunt-jsonfile directory and run: <code>grunt test</code>.
-Before the tests, the task checks for outdated devDependencies (<code>check_outdated</code>, which needs network access) and lints the code with ESLint.
+1. Fork or clone the repository
+   <https://github.com/db-developer/grunt-jsonfile>.
+2. Open a shell in the project root.
+3. Make sure that a Node.js version that satisfies `engines.node` in
+   `package.json` is on the `PATH`.
+4. Run `npm install`. It installs the versions locked in
+   `package-lock.json`.
 
-## code coverage
+Grunt is a devDependency of this project. Run its tasks with
+`npx grunt <task>`. The npm scripts `test`, `coverage`, `build`, `docs` and
+`all` call the Grunt tasks of the same name.
 
-Run <code>grunt coverage</code> to run the tests with code coverage, without the check for outdated devDependencies. The thresholds are 100 % for lines, statements, functions and branches.
-The results of a code coverage run are located in the directory <code>dist/coverage</code>.
+## Tasks
 
-## api docs
+| Task | Steps | Result |
+| --- | --- | --- |
+| `test` | `check_outdated`, `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/` |
+| `coverage` | `eslint`, `clean`, `mkdir`, `nyc_mocha` | Lint and tests with coverage, without `check_outdated` |
+| `docs` | `eslint`, `jsdoc2md` | API documentation of `src/lib/` in `docs/api.md/`, with the index `docs/api.index.md` |
+| `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `manifest`, `rollup_build` | Package root `build/`: bundled entry module, `tasks/`, `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a `package.json` without `scripts` and `devDependencies` |
+| `dist` | `clean:dist`, `call_npm:pack` | `dist/grunt-jsonfile-<version>.tgz`; run `build` first |
+| `all` | `test`, `docs`, `build`, `dist` | Everything above; also the default task (`npx grunt`) |
 
-Open a shell to run generation of api docs. Make sure the environment is set, cd into the forked grunt-jsonfile directory and run: <code>grunt docs</code>.
-jsdoc2md generates the API documentation from the JSDoc comments in <code>src/lib</code> into the directory <code>docs/api.md</code>, with the index <code>docs/api.index.md</code>.
+## Testing
 
-## building
+The code is tested with [mocha](https://mochajs.org/) and
+[expect.js](https://github.com/Automattic/expect.js);
+[nyc](https://istanbul.js.org/) measures the code coverage in the same run.
+The tests are located in `src/test/lib/` and run in the order of their
+file names. The tests of the task write real files into `src/test/tmp/`.
+Run them with `npx grunt test`.
 
-<code>grunt build</code> lints the code, bundles <code>src/lib</code> with Rollup and writes the package, including its <code>package.json</code>, into the directory <code>build</code>.
-<code>grunt dist</code> packs <code>build</code> into <code>dist/grunt-jsonfile-&lt;version&gt;.tgz</code>; run <code>grunt build</code> first.
-<code>grunt all</code> runs <code>test</code>, <code>docs</code>, <code>build</code> and <code>dist</code>.
+## Code coverage
 
-## npm integration
+`npx grunt coverage` runs the tests with code coverage, without the check
+for outdated dependencies. The thresholds are 100 % for lines, statements,
+functions and branches, per file. The report is written to `dist/coverage/`.
 
-All grunt tasks can be run by npm. See the <code>scripts</code> section of <code>package.json</code>. Open a shell, make sure the environment is set, cd into the forked grunt-jsonfile directory and run:
+## API documentation
 
-- <code>npm run all</code> for a complete run of <code>grunt all</code> (tests, api docs, build and package).
-- <code>npm run build</code> for building the package into <code>build</code>.
-- <code>npm run coverage</code> for running code coverage.
-- <code>npm run docs</code> for generating the api docs.
-- <code>npm run test</code> for running tests.
+`npx grunt docs` generates the API documentation from the JSDoc comments
+in `src/lib/` with [jsdoc2md](https://www.npmjs.com/package/grunt-jsdoc2md)
+into `docs/api.md/`, with the index `docs/api.index.md`. Run it after
+changing JSDoc comments and commit `docs/` together with the code.
 
-## feedback
+## Tests fail on outdated dependencies
 
-Do you feel this guide is missing essential information? Found any typos or amused by the translation? Please do not hesitate to file an issue on github!
+`npx grunt test` starts with `check_outdated`, which needs network access.
+It fails as soon as a single dependency is behind its latest version,
+before any test runs. This is intended.
 
-<!-- markdownlint-configure-file { "MD033": { "allowed_elements": [ "code" ] } } -->
+### Why
+
+A test run must fail for every reason that makes a release questionable,
+not only for defects in the code. External reasons count as well:
+
+- building with an outdated tool (e.g. Rollup, ESLint, mocha)
+- depending on an outdated library
+
+A failing test run reports this early, before a commit, and not after a
+version was built with outdated tools. The release workflow runs
+`npx grunt test` as well, so no version is published while a dependency is
+outdated. The CI runs `npx grunt coverage`, without this check.
+
+### Consequences
+
+- `npx grunt test` and the release workflow can fail without a change to
+  the code, when a dependency publishes a new version.
+- `package-lock.json` is committed, so `npm install` installs the locked
+  versions. A new patch or minor release of a devDependency is enough to
+  make `check_outdated` fail until the lockfile is updated.
+
+### How to resolve it
+
+1. Run `npx grunt check_outdated`. It lists the outdated packages with
+   their current, wanted and latest versions.
+2. Open an issue and a branch for the update.
+3. Update every listed package with `npm install <package>@latest --save-dev`.
+   This changes `package.json` and `package-lock.json`. Read the changelog
+   of a package before you update it to a new major version.
+4. Run `npx grunt test`, `npx grunt coverage` and `npx grunt build`, and fix
+   what the new versions break.
+5. Commit `package.json` and `package-lock.json` together and merge the pull
+   request. Updates of devDependencies are not recorded in `CHANGELOG.md`;
+   updates of runtime dependencies are.
+
+### When the latest version cannot be used
+
+If the latest version of a package is broken or incompatible and cannot be
+adopted yet, exclude the package temporarily in
+`.config/grunt/check_outdated.js`:
+
+```js
+checkoutdated: {
+  ignore: {
+    packages: [ "<package>" ]     // temporary, see issue #<number>
+  },
+  columns:    [ "name", "current", "wanted", "latest" ]
+}
+```
+
+- Name the issue that tracks the problem in the comment.
+- Remove the entry as soon as a usable version is available.
+- Do not use `ignore.devdependencies`: it turns the check off for all
+  devDependencies at once.
+
+## The build bundles the entry module with Rollup
+
+`npx grunt build` bundles the entry module `src/lib/index.js` with Rollup
+into `build/lib/index.js` (CommonJS, minified, inline source map). The
+other files of the package are copied unchanged.
+
+### Why
+
+All Grunt packages of db-developer are built and packed by the same
+process:
+
+1. `eslint` lints the sources.
+2. `clean` and `mkdir` prepare an empty `build/`.
+3. `copy` copies the files of the package into `build/`.
+4. A `package.json` without `scripts` and `devDependencies` is written
+   into `build/`.
+5. Rollup bundles the entry module `lib/index.js` (CommonJS, minified,
+   inline source map).
+6. `dist` packs `build/` with `npm pack`.
+
+The process is kept simple and general; a package deviates from it only
+for a reason.
+
+npm lists the packages:
+[Grunt packages of db-developer](https://www.npmjs.com/search?q=keywords%3Agrunt%20maintainer%3Adb-developer).
+
+### Deviations
+
+- The task `manifest` writes `build/package.json`, not the task `jsonfile`
+  of the other packages. That task is this plugin, and a plugin does not
+  run itself in its own build. `manifest` is defined in `Gruntfile.js` and
+  uses the build tool `.config/tools/manifest.js`.
+
+### Consequences
+
+- The published entry module is minified. Read the documented source in
+  `src/lib/index.js` of the repository; the inline source map maps the
+  bundle back to it.
+- Rollup and its plugins are devDependencies, and `check_outdated`
+  checks them like every other tool.
+
+## Tested platforms
+
+The package is developed on Windows, and its tests pass there before
+every commit. The CI runs them again on Linux. It has no Windows job,
+because a change reaches the repository only after its tests passed on
+Windows. Other platforms are not tested.
+
+## System-neutral paths
+
+The tests run on Windows and on Linux (see
+[Tested platforms](#tested-platforms)). Paths are therefore kept
+system-neutral:
+
+- File system paths that come from outside (task options, the current
+  working directory, Grunt) are built with `path.join` or `path.resolve`,
+  never with a hand-written separator.
+- Paths that the plugin or its build composes from fixed relative segments,
+  and that may become part of a glob pattern, are built with
+  `path.posix.join`. The directories in `Gruntfile.js` still use
+  `path.join`; issue
+  [#46](https://github.com/db-developer/grunt-jsonfile/issues/46) changes
+  them.
+- Glob patterns and paths in generated output (Markdown links, the API
+  index) always use `/`.
+- Code that splits input paths accepts `/` and `\`, and its tests cover
+  both forms.
+
+Why `path.posix.join`: `path.join` joins with the separator of the platform
+it runs on, whatever separators it gets. On Windows,
+`path.join("src", "tasks") + "/*.js"` becomes `src\tasks/*.js`, on Linux
+`src/tasks/*.js`. In a glob pattern, `\` does not separate directories but
+escapes the next character. Grunt still matches such a pattern, because its
+glob library turns every `\` into `/` on Windows; newer glob libraries do
+not, and the CI on Linux never sees the difference. `path.posix.join`
+always joins with `/`, which Node.js accepts in file system paths on every
+platform, so the result works as a path and as the start of a glob pattern.
+It does not understand Windows paths with drive letters or backslashes, so
+it is used only for segments the project defines itself.
+
+## Supported Node.js versions
+
+`engines.node` in `package.json` sets the minimum Node.js version. It
+follows two rules:
+
+- It matches the minimum of the other Grunt packages of db-developer,
+  which run this plugin in their builds. A lower minimum would not reach
+  any additional user among them.
+- It promises only what is tested. CI runs the tests on the Node.js
+  versions of its matrix, and the minimum does not go below them.
+
+As with outdated dependencies, the project does not build on outdated
+tools: when a Node.js version reaches its end of life, the minimum may
+be raised.
+
+npm only warns when your Node.js version does not satisfy `engines.node`.
+Set `engine-strict=true` in your npm configuration to turn the warning
+into an error.
+
+## Feedback
+
+Do you feel this guide is missing essential information? Found a typo?
+Please file an issue on
+[GitHub](https://github.com/db-developer/grunt-jsonfile/issues).
+
+[\[TOP\]](#grunt-tasks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-18 14:55" } -->
