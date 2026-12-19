@@ -56,8 +56,8 @@ describe( "00.11.config.rollup.spec.js", () => {
     it( "should bundle src/lib/index.js and keep the Node.js modules external", () => {
         const bundle = loaded.options[ 0 ];
         expect( bundle.input    ).to.be( "src/lib/index.js" );
-        expect( bundle.external ).to.eql([ "fs",      "os",      "path",
-                                           "node:fs", "node:os", "node:path" ]);
+        expect( bundle.external ).to.eql([ "fs",      "os",      "path",      "util",
+                                           "node:fs", "node:os", "node:path", "node:util" ]);
     });
     it( "should use the plugins commonjs and terser", () => {
         // loadConfigFile adds the plugin "stdin" of Rollup's command line itself

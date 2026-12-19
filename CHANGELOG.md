@@ -30,10 +30,29 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
-## [2.0.1] - \<date\>
+## [3.0.0] - \<date\>
 
 ### Changed
 
+- **Breaking:** an invalid value of an option or a target property fails the
+  task before it reads or writes a file, with an error that names the option
+  and the value. The README lists the valid values. These values were
+  accepted before (#101):
+  - `EOF`: every value except booleans was interpreted, e.g. the string
+    `"false"` appended the end of line. The README shows how to convert a
+    value from the environment
+  - `template`: a value that is neither a string nor a plain object, or an
+    empty string, silently wrote `{}`
+  - `set`, `merge`, `update`: `0` and `""` were ignored. `false` still skips
+    the step and is documented now
+  - `dest`: `false`, `0` and `""` wrote to `<target>.json`, an empty array
+    wrote nothing
+  - `templates` and its entries: invalid values went unnoticed if no target
+    used them
+  - a target that is not an object wrote `{}` to `<target>.json`
+- Objects without a prototype (`Object.create( null )`) are accepted like
+  other plain objects (#101)
+- A named template that is `null` counts as not set (#101)
 - `grunt` is declared as a peer dependency, open upwards (`>=1.0.0`). Your
   project chooses its version; npm installs it if it is missing. Newer
   versions, also new major versions, are allowed but not tested (#74)
@@ -57,6 +76,11 @@ This file records every change that affects users of the package, including chan
 - A target that names a JSON file in `template` works again without
   `options.templates`. Since 1.3.0 the task failed with `No templates
   defined in options` (#102)
+- A file path such as `toString` or `constructor` in `template` is no longer
+  mistaken for a named template (#101)
+- A named template whose file contains an array or another value than an
+  object is used; before, the task tried to read a file with the name of the
+  template (#101)
 
 ## [2.0.0] - 2026-12-11
 

@@ -33,6 +33,10 @@ describe( "02.01.utils.isPlainObject.spec.js", () => {
           expect( utils.isPlainObject( { a: 1, b: 2 } ) ).to.be( true );
       });
 
+      it( "Object without a prototype: Object.create(null)", () => {
+          expect( utils.isPlainObject( Object.create( null ))).to.be( true );
+      });
+
     });
 
     describe( "Should return false for null and primitives", () => {
@@ -98,10 +102,6 @@ describe( "02.01.utils.isPlainObject.spec.js", () => {
           expect( utils.isPlainObject( new Foo() ) ).to.be( false );
       });
 
-      it( "Object.create(null)", () => {
-          const obj = Object.create( null );
-          expect( utils.isPlainObject( obj ) ).to.be( false );
-      });
     });
   });
 });

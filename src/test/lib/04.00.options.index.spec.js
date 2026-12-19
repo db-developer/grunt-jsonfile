@@ -24,6 +24,11 @@ describe( "04.00.options.index.spec.js", () => {
         expect( jsonfile.getEOF     ).not.to.be( null       );
         expect( jsonfile.getEOF     ).to.be.a(   "function" );
     });
+    it( "Function 'getTargetConfig' should exist", () => {
+        expect( jsonfile.getTargetConfig ).not.to.be( undefined  );
+        expect( jsonfile.getTargetConfig ).not.to.be( null       );
+        expect( jsonfile.getTargetConfig ).to.be.a(   "function" );
+    });
     it( "Function 'getTemplateReferenceFromOptions' should exist", () => {
         expect( jsonfile.getTemplateReferenceFromOptions ).not.to.be( undefined  );
         expect( jsonfile.getTemplateReferenceFromOptions ).not.to.be( null       );

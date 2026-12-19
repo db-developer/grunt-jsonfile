@@ -10,8 +10,8 @@ const commonjs  = require( "@rollup/plugin-commonjs" );
 
 module.exports  = {
   external: [
-    "fs",      "os",      "path",     /* node packages */
-    "node:fs", "node:os", "node:path" /* node packages */
+    "fs",      "os",      "path",      "util",     /* node packages */
+    "node:fs", "node:os", "node:path", "node:util" /* node packages */
   ],
   plugins:  [ commonjs(), terser()],
   output: {

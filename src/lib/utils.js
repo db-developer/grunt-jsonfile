@@ -14,29 +14,28 @@
 /**
  *  Determines whether the given value is a plain object literal.
  *
- *  This function strictly detects plain object literals (e.g. `{ ... }`).
+ *  This function strictly detects plain object literals (e.g. `{ ... }`)
+ *  and objects without a prototype (`Object.create(null)`, #101).
  *  It excludes arrays, dates, maps, sets, class instances, buffers,
  *  and all other non-plain object types.
  *
- *  ⚠ Objects created via `Object.create(null)` are NOT considered plain
- *  objects by this implementation because their prototype is `null`.
- *
  *  @example
  *    isPlainObject({})                  // true
- *    isPlainObject(Object.create(null)) // false
+ *    isPlainObject(Object.create(null)) // true
  *    isPlainObject([])                  // false
  *    isPlainObject(new Date())          // false
  * 
  *  @function module:grunt-jsonfile/utils.isPlainObject
  *  @param    {*} value - The value to test.
  *  @returns  {boolean} Returns `true` if `value` is a non-null object whose
- *                      prototype is exactly `Object.prototype`; otherwise `false`.
+ *                      prototype is `Object.prototype` or `null`; otherwise `false`.
  */
 module.exports.isPlainObject = function isPlainObject( value ) {
   if ( typeof value !== "object" || value === null ) {
        return false;
   }
-  else return Object.getPrototypeOf( value ) === Object.prototype;
+  const prototype = Object.getPrototypeOf( value );
+  return ( prototype === Object.prototype ) || ( prototype === null );
 }
 
 /**
@@ -95,4 +94,19 @@ module.exports.isPrimitive = function isPrimitive( value ) {
  */
 module.exports.isString = function isString( value ) {
   return ( typeof value === 'string' ) || ( value instanceof String );
+}
+
+/**
+ *  Determines whether a given value is a non-empty string primitive.
+ *
+ *  Task options accept no other strings: an empty string and boxed `String`
+ *  objects return `false`. For JSON values see `isString`.
+ *
+ *  @function module:grunt-jsonfile/utils.isNonEmptyString
+ *  @param    {*} value - The value to test.
+ *  @returns  {boolean} Returns `true` if the value is a string primitive
+ *                      with at least one character; otherwise `false`.
+ */
+module.exports.isNonEmptyString = function isNonEmptyString( value ) {
+  return ( typeof value === "string" ) && ( value.length > 0 );
 }

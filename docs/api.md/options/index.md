@@ -18,6 +18,7 @@
 
 * [grunt-jsonfile/options](#module_grunt-jsonfile/options)
     * [.getOptions()](#module_grunt-jsonfile/options.getOptions)
+    * [.getTargetConfig()](#module_grunt-jsonfile/options.getTargetConfig)
     * [.getEOF()](#module_grunt-jsonfile/options.getEOF)
     * [.getTemplateReferenceFromOptions()](#module_grunt-jsonfile/options.getTemplateReferenceFromOptions)
 
@@ -29,6 +30,14 @@
 >  for a `jsonfile` Grunt task invocation.
 
 **See**: module:grunt-jsonfile/options/jsonfile.getOptions  
+
+<br><a name="module_grunt-jsonfile/options.getTargetConfig"></a>
+
+### grunt-jsonfile/options.getTargetConfig()
+> Public API function that returns the validated configuration of the
+>  current target of a `jsonfile` task execution.
+
+**See**: module:grunt-jsonfile/options/jsonfile.getTargetConfig  
 
 <br><a name="module_grunt-jsonfile/options.getEOF"></a>
 

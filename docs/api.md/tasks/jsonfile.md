@@ -14,7 +14,7 @@
 
 
 * [grunt-jsonfile/tasks/jsonfile](#module_grunt-jsonfile/tasks/jsonfile)
-    * [.getTemplate(grunt, task, targetconfig)](#module_grunt-jsonfile/tasks/jsonfile.getTemplate) ⇒ <code>Object</code>
+    * [.getTemplate(grunt, task, targetconfig)](#module_grunt-jsonfile/tasks/jsonfile.getTemplate) ⇒ <code>\*</code>
     * [.setValues(destination, source)](#module_grunt-jsonfile/tasks/jsonfile.setValues) ⇒ <code>Object</code>
     * [.mergeValues(destination, source)](#module_grunt-jsonfile/tasks/jsonfile.mergeValues) ⇒ <code>Object</code>
     * [.updateValues(destination, source)](#module_grunt-jsonfile/tasks/jsonfile.updateValues) ⇒ <code>Object</code>
@@ -23,7 +23,7 @@
 
 <br><a name="module_grunt-jsonfile/tasks/jsonfile.getTemplate"></a>
 
-### grunt-jsonfile/tasks/jsonfile.getTemplate(grunt, task, targetconfig) ⇒ <code>Object</code>
+### grunt-jsonfile/tasks/jsonfile.getTemplate(grunt, task, targetconfig) ⇒ <code>\*</code>
 > Resolve the effective JSON template for a grunt-jsonfile target.
 > 
 >  Resolution strategy:
@@ -31,16 +31,14 @@
 >  1. If no template is defined for the target, an empty object literal
 >     is returned.
 > 
->  2. If `targetconfig.template` is an object literal, a deep clone of
->     that object is returned.
+>  2. If `targetconfig.template` is a plain object, a deep clone of that
+>     object is returned.
 > 
 >  3. If `targetconfig.template` is a string:
->     a) It is resolved against `options.templates`.
->     b) If the resolved value is an object, a deep clone is returned.
->     c) If no template with that name exists, or if `options.templates`
+>     a) It is resolved against `options.templates`; a deep clone of the
+>        named template, or the content of its file, is returned.
+>     b) If no template with that name exists, or if `options.templates`
 >        is not set, the string is treated as a file path.
->     d) If the named template or `options.templates` is of an
->        unsupported type, an error is thrown.
 > 
 >  Returned objects are deep-cloned using `structuredClone` in order to
 >  guarantee target isolation and prevent cross-target side effects.
@@ -48,13 +46,13 @@
 >  Note:
 >    - Node.js >= 24 is required, as set in package.json engines field.
 
-**Returns**: <code>Object</code> - A JSON object template.  
+**Returns**: <code>\*</code> - A JSON object template, or the JSON content of the file.  
 
-| Param | Type |
-| --- | --- |
-| grunt | <code>grunt</code> | 
-| task | <code>grunt.task</code> | 
-| targetconfig | <code>Object</code> | 
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> |  |
+| task | <code>grunt.task</code> |  |
+| targetconfig | <code>Object</code> | The validated configuration of the target (see                                       [getTargetConfig](../options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getTargetConfig)). |
 
 
 <br><a name="module_grunt-jsonfile/tasks/jsonfile.setValues"></a>
@@ -226,13 +224,21 @@
 > 
 >  Steps:
 > 
->  1. Resolve the JSON template of the target (see `getTemplate`).
->  2. Apply the values of the target in this order: `set` (see
+>  1. Validate the configuration of the target (see `getTargetConfig`) and
+>     the task options (see `getOptions`), before any file is read or
+>     written.
+>  2. Resolve the JSON template of the target (see `getTemplate`).
+>  3. Apply the values of the target in this order: `set` (see
 >     `setValues`), `merge` (see `mergeValues`), `update` (see
 >     `updateValues`).
->  3. Write the result, indented with 2 spaces and followed by the EOF of
+>  4. Write the result, indented with 2 spaces and followed by the EOF of
 >     the task options (see `getEOF`), to every path in `dest` (a single
 >     path or an array of paths; default: `<target>.json`).
+
+**Throws**:
+
+- <code>TypeError</code> If an option or a property of the target has an
+                      invalid value (#101).
 
 
 | Param | Type | Description |

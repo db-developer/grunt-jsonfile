@@ -69,14 +69,19 @@ describe( "05.02.tasks.jsonfile.setValues.spec.js", () => {
         expect(() => jsonfile.setValues(null, { a: 1 })).to.throwException(TypeError);
         expect(() => jsonfile.setValues(42, { a: 1 })).to.throwException(TypeError);
         expect(() => jsonfile.setValues([], { a: 1 })).to.throwException(TypeError);
-        expect(() => jsonfile.setValues(Object.create(null), { a: 1 })).to.throwException(TypeError);
     });
 
     it( "should throw TypeError if source is not a plain object", () => {
         const dest = {};
         expect(() => jsonfile.setValues(dest, 42)).to.throwException(TypeError);
         expect(() => jsonfile.setValues(dest, [])).to.throwException(TypeError);
-        expect(() => jsonfile.setValues(dest, Object.create(null))).to.throwException(TypeError);
+    });
+
+    it( "should accept objects without a prototype as destination and source (#101)", () => {
+        const dest = Object.create( null );
+        const src  = Object.assign( Object.create( null ), { a: 1 });
+        expect( jsonfile.setValues( dest, src )).to.be( dest );
+        expect( dest.a ).to.be( 1 );
     });
 
     // === Structured clone errors ===
