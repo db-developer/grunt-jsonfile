@@ -40,6 +40,21 @@ The tests are located in `src/test/lib/` and run in the order of their
 file names. The tests of the task write real files into `src/test/tmp/`.
 Run them with `npx grunt test`.
 
+### Examples in the README
+
+All tests live in `src/test/`, the tests of the README examples as well
+(`src/test/lib/10.01.readme.examples.spec.js`):
+
+- An example starts as a test. The README takes over only examples whose
+  test passes.
+- To change an example, change its test first, then the README.
+- The test runs the example with nothing but the options it shows, so a
+  missing default is noticed. If the example leaves out something it needs
+  (e.g. a target), the test adds it and says so in a comment.
+
+There is no tool that reads the examples from the README and runs them: it
+would have to be tested itself.
+
 ## Code coverage
 
 `npx grunt coverage` runs the tests with code coverage, without the check
