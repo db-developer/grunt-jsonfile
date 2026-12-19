@@ -144,8 +144,10 @@ npm lists the packages:
 
 - The task `manifest` writes `build/package.json`, not the task `jsonfile`
   of the other packages. That task is this plugin, and a plugin does not
-  run itself in its own build. `manifest` is defined in `Gruntfile.js` and
-  uses the build tool `.config/tools/manifest.js`.
+  run itself in its own build (see
+  [design decisions](design-decisions.md#grunt-packages-a-plugin-does-not-run-itself-in-its-own-build)).
+  `manifest` is defined in `Gruntfile.js` and uses the build tool
+  `.config/tools/manifest.js`.
 
 ### Consequences
 
