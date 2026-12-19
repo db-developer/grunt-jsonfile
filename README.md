@@ -69,7 +69,11 @@ Main capabilities:
 ## requirements
 
 - Node.js \>= 24
-- Grunt 1.x
+- Grunt \>= 1.0.0
+
+Grunt is a peer dependency: your project chooses its version, and npm
+installs it if it is missing. Newer versions, also new major versions, are
+allowed but not tested; you use them at your own risk.
 
 ------------------------------------------------------------------------
 
@@ -88,7 +92,8 @@ Install the plugin as a development dependency:
 npm install grunt-jsonfile --save-dev
 ```
 
-If the package defines peer dependencies, install those as well.
+npm also installs the peer dependency Grunt if your project does not have
+it yet (see [requirements](#requirements)).
 
 ### Loading the plugin
 
@@ -355,8 +360,9 @@ The public interface of the plugin is:
 - the documented behavior: how templates are resolved, how `set`, `merge`
   and `update` change them and in which order, and that the result is
   written as JSON indented with 2 spaces to every path in `dest`
-- the supported Node.js and Grunt versions (see
-  [requirements](#requirements))
+- the supported Node.js version (`engines` in `package.json`) and the
+  lowest supported version of Grunt (`peerDependencies` in
+  `package.json`), see [requirements](#requirements)
 
 Not part of the public interface:
 
@@ -368,7 +374,8 @@ Changes are classified as follows:
 - **Major:** removing or renaming the task, an option or a target
   property; changing a documented default or the documented behavior of
   `set`, `merge` or `update`; changing the format of the written files;
-  raising the minimum Node.js or Grunt version.
+  raising the minimum Node.js or Grunt version (the lower bound of the
+  peer dependency).
 - **Minor:** new options or target properties, additional accepted values
   for an option; marking an option as deprecated without removing it.
 - **Patch:** bug fixes that restore documented behavior; documentation;

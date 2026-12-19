@@ -12,9 +12,10 @@ const os            = require( "os" );
 
 /**
  *  Fields of the root package.json that do not belong into the manifest
- *  of the published package.
+ *  of the published package. `peerDependencies` stay: npm reads them when a
+ *  project installs the package.
  */
-const DEVFIELDS     = [ "scripts", "devDependencies", "peerDependencies" ];
+const DEVFIELDS     = [ "scripts", "devDependencies" ];
 
 /**
  *  Returns the manifest of the published package: a copy of `pkg` without

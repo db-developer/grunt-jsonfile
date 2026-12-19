@@ -56,13 +56,15 @@ paths).
   `src/tasks/*.js` is copied into `build/tasks/`, together with the root
   documentation files and `LICENSE`; `AGENTS.md` and `docs/` are not part
   of the package. The task `manifest` writes
-  `build/package.json` from the root `package.json` without `scripts`,
-  `devDependencies` and `peerDependencies`. The plugin cannot write its
-  own manifest with its own task, so the build tool
+  `build/package.json` from the root `package.json` without `scripts`
+  and `devDependencies`; `peerDependencies` stay. The plugin cannot write
+  its own manifest with its own task, so the build tool
   `.config/tools/manifest.js` does it; the root `package.json` is the only
   manifest to maintain. `build/` is the package root. `grunt dist` packs it into `dist/*.tgz`. No build
   results belong in the project root.
-- There are no runtime dependencies.
+- There are no runtime dependencies. `grunt` (`>=1.0.0`) is a peer
+  dependency, open upwards, and also a devDependency for the tests and the
+  build.
 
 ---
 
