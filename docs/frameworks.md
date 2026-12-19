@@ -37,6 +37,11 @@ Code coverage. [See code coverage for mocha](https://istanbul.js.org/docs/tutori
 
 Part of the plugins build process, used for code bundling.
 
+## [grunt-call-rollup](https://github.com/db-developer/grunt-call-rollup)
+
+Runs Rollup from Grunt (task `call_rollup`) with the configuration file
+`.config/rollup/rollup.config.cjs`.
+
 ## [source-map-support](https://www.npmjs.com/package/source-map-support)
 
 This module provides source map support for stack traces in node via the V8 stack trace API.
