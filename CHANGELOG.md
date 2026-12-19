@@ -26,6 +26,8 @@ All notable changes to this project will be documented in this file.
 - `grunt` is declared as a peer dependency, open upwards (`>=1.0.0`). Your
   project chooses its version; npm installs it if it is missing. Newer
   versions, also new major versions, are allowed but not tested (#74)
+- `AI.md` follows the current template: it lists GitHub Copilot and Ollama
+  among the AI tools and plugins used (#54)
 
 ### Removed
 

@@ -1,47 +1,75 @@
-[Back to README.md](../README.md)
+# Frameworks
 
-# frameworks
+[\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-## [grunt](https://gruntjs.com "Homepage of grunt")
+This page lists the frameworks and tools that `grunt-jsonfile` uses.
+Grunt is a peer dependency (`>=1.0.0`): the project that loads the plugin
+with `grunt.loadNpmTasks()` provides it, and this repository also lists it
+as a devDependency. All other tools are devDependencies. The package has no
+`dependencies`.
 
-A framework for getting tasks done. Tasks can be testing, building, packaging, whatever.
+## Runtime
 
-## [eslint](https://eslint.org/)
+### [Grunt](https://gruntjs.com/)
 
-Find Problems  
-ESLint statically analyzes your code to quickly find problems. ESLint is built into most text editors and you can run ESLint as part of your continuous integration pipeline.  
+Runs the task `jsonfile` in the project that uses the plugin. The task
+reads templates and writes files with the file API of Grunt.
 
-Fix Automatically  
-Many problems ESLint finds can be automatically fixed. ESLint fixes are syntax-aware so you won't experience errors introduced by traditional find-and-replace algorithms.  
+Grunt is also the task runner of this repository. It runs linting, tests,
+coverage, build and packaging. The tasks and their order are described in
+[Grunt tasks](grunt.md).
 
-Customize  
-Preprocess code, use custom parsers, and write your own rules that work alongside ESLint's built-in rules. You can customize ESLint to work exactly the way you need it for your project.
+## Build and test
 
-## [jsdoc](https://jsdoc.app/)
+### [ESLint](https://eslint.org/)
 
-Documenting the javascript sources
+Statically analyzes the sources and finds problems before the tests run.
+This project uses the recommended rules only
+(`.config/eslint/eslint.config.js`).
 
-## [mocha](https://mochajs.org/)
+### [mocha](https://mochajs.org/)
 
-Testing framework.
+The test framework. The tests in `src/test/lib/` run in a fixed order,
+set by their file names.
 
-## [expect.js](https://github.com/Automattic/expect.js)
+### [expect.js](https://github.com/Automattic/expect.js)
 
-Assertion framework for unit testing.
+The assertion library of the unit tests.
 
-## [nyc (was:istanbul)](https://istanbul.js.org/)
+### [nyc](https://istanbul.js.org/)
 
-Code coverage. [See code coverage for mocha](https://istanbul.js.org/docs/tutorials/mocha/)
+Measures code coverage while mocha runs. The thresholds are 100 % for
+lines, statements, functions and branches, per file.
 
-## [rollup.js](https://rollupjs.org/)
+### [rollup.js](https://rollupjs.org/)
 
-Part of the plugins build process, used for code bundling.
+Bundles the entry module `src/lib/index.js` into `build/lib/index.js`
+(CommonJS, with an inline source map).
 
-## [grunt-call-rollup](https://github.com/db-developer/grunt-call-rollup)
+### [@rollup/plugin-commonjs](https://github.com/rollup/plugins/tree/master/packages/commonjs)
+
+Lets Rollup bundle the CommonJS sources.
+
+### [@rollup/plugin-terser](https://github.com/rollup/plugins/tree/master/packages/terser)
+
+Minifies the bundle.
+
+### [grunt-call-rollup](https://github.com/db-developer/grunt-call-rollup)
 
 Runs Rollup from Grunt (task `call_rollup`) with the configuration file
 `.config/rollup/rollup.config.cjs`.
 
-## [source-map-support](https://www.npmjs.com/package/source-map-support)
+### [grunt-jsdoc2md](https://github.com/db-developer/grunt-jsdoc2md)
 
-This module provides source map support for stack traces in node via the V8 stack trace API.
+Generates the API documentation in `docs/` from the JSDoc comments of
+`src/lib/` (`npx grunt docs`).
+
+## Feedback
+
+Do you feel this page is missing essential information? Found a typo?
+Please file an issue on
+[GitHub](https://github.com/db-developer/grunt-jsonfile/issues).
+
+[\[TOP\]](#frameworks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+
+<!-- template version: 2026-12-16 09:49 -->
