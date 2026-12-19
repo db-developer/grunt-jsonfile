@@ -4,7 +4,6 @@
   "description": "create, modify and distribute jsonfiles.",
   "author": "Dirk Brenckmann <db.developer@gmx.de>",
   "license": "MIT",
-  "engineStrict": true,
   "engines": {
     "node": ">=24"
   },

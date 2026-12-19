@@ -83,6 +83,8 @@ describe( "00.10.config.tools.manifest.spec.js", () => {
         expect( result ).not.to.have.property( "scripts"          );
         expect( result ).not.to.have.property( "devDependencies"  );
         expect( result ).not.to.have.property( "peerDependencies" );
+        // npm ignores this field since npm 3 (#75)
+        expect( result ).not.to.have.property( "engineStrict"     );
     });
   });
 
