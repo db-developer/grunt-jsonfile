@@ -53,9 +53,9 @@ Main capabilities:
   - [Testing grunt-jsonfile](docs/grunt.md#testing)
   - [Code coverage of tests for
     grunt-jsonfile](docs/grunt.md#code-coverage)
-  - [Build grunt-jsonfile from scratch](docs/grunt.md#building)
+  - [Build grunt-jsonfile from scratch](docs/grunt.md#the-build-bundles-the-entry-module-with-rollup)
   - [NPM integration of
-    grunt-jsonfile](docs/grunt.md#npm-integration)
+    grunt-jsonfile](docs/grunt.md#tasks)
   - [Frameworks used for testing, building,
     etc.](docs/frameworks.md)
   - [Obsidian vault and its plugins](docs/obsidian.md)
