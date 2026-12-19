@@ -43,14 +43,14 @@ describe( "00.10.config.tools.manifest.spec.js", () => {
           expect( error ).to.be.a( TypeError );
         });
     });
-    it( "should remove 'scripts', 'devDependencies' and 'peerDependencies'", () => {
+    it( "should remove 'scripts' and 'devDependencies', but keep 'peerDependencies'", () => {
         const result = manifest.toManifest({
           name:             "pkg",
           scripts:          { test: "grunt test" },
           devDependencies:  { grunt: "^1.6.3" },
           peerDependencies: { grunt: ">=1" }
         });
-        expect( result ).to.eql({ name: "pkg" });
+        expect( result ).to.eql({ name: "pkg", peerDependencies: { grunt: ">=1" }});
     });
     it( "should keep every other field", () => {
         const pkg = {
@@ -81,7 +81,8 @@ describe( "00.10.config.tools.manifest.spec.js", () => {
         expect( result.files   ).to.contain( "CHANGELOG.md" );
         expect( result ).not.to.have.property( "scripts"          );
         expect( result ).not.to.have.property( "devDependencies"  );
-        expect( result ).not.to.have.property( "peerDependencies" );
+        // grunt is a peer dependency, open upwards (#74)
+        expect( result.peerDependencies ).to.eql({ grunt: ">=1.0.0" });
         // npm ignores this field since npm 3 (#75)
         expect( result ).not.to.have.property( "engineStrict"     );
     });
