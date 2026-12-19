@@ -49,7 +49,10 @@ paths).
   task object. Do not change it.
 - Every tool builds into `build/`: Rollup bundles `src/lib/index.js` into
   `build/lib/index.js` (CommonJS, minified, inline source map; `fs`, `os`
-  and `path`, also with the `node:` prefix, stay external).
+  and `path`, also with the `node:` prefix, stay external). The task
+  `call_rollup` of `grunt-call-rollup` runs it with
+  `.config/rollup/rollup.config.cjs`; the input and output file come from
+  `.config/grunt/call_rollup.js`.
   `src/tasks/*.js` is copied into `build/tasks/`, together with the root
   documentation files, `LICENSE` and `docs/`. The task `manifest` writes
   `build/package.json` from the root `package.json` without `scripts`,
@@ -199,8 +202,10 @@ in `.config/grunt/*.js`.
 - Test input files belong in `src/test/templates/`; tests read them from
   `src/test/tmp/`, where `grunt test` copies them.
 - Build tools in `.config/tools/` are tested in stage 00
-  (`src/test/lib/00.10.config.tools.manifest.spec.js`). `.config/` is
-  excluded from coverage, so these tests do not count towards the 100 %.
+  (`src/test/lib/00.10.config.tools.manifest.spec.js`), and so is the
+  Rollup configuration (`src/test/lib/00.11.config.rollup.spec.js`).
+  `.config/` is excluded from coverage, so these tests do not count
+  towards the 100 %.
 - Coverage must stay at 100 % for lines, statements, functions and branches
   (`npx grunt coverage`). Exclude code from coverage
   (`/* istanbul ignore next */`) only where it cannot be reached in a test,
