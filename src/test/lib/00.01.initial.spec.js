@@ -18,4 +18,36 @@ describe( "00.01.initial.spec.ts", () => {
         }, undefined, "Missing assertion framework 'expect.js'" );
     });
   });
+
+  describe( "Testing the content of the package.", () => {
+    const grunt  = require( "grunt" );
+    const pkg    = require( "../../../package.json" );
+    const copy   = require( "../../../.config/grunt/copy" );
+    const config = copy( grunt, { BUILDDIR: "build", DOCSDIR: "docs", TASKSDIR: "src/tasks" });
+    const isDocs = ( entry ) => entry === "docs" || entry.startsWith( "docs/" );
+
+    /**
+     *  Returns the paths, relative to build/, that copy:build writes.
+     */
+    function copiedPaths() {
+      return config.build.files
+        .flatMap(( entry ) => entry.expand
+          ? grunt.file.expandMapping( entry.src, entry.dest, entry ).map(( file ) => file.dest )
+          : grunt.file.expand( entry.src ).map(( file ) => `${ entry.dest }${ file }` ))
+        .map(( file ) => file.replace( /^build\//, "" ));
+    }
+
+    it( "copy:build should copy the root documentation, the license and the task", () => {
+        const copied = copiedPaths();
+        [ "README.md", "CHANGELOG.md", "LICENSE", "tasks/tasks.js" ].forEach(( file ) => {
+          assert.ok( copied.includes( file ), `Not copied into build/: ${ file }` );
+        });
+    });
+    it( "copy:build should copy nothing from docs/", () => {
+        assert.deepStrictEqual( copiedPaths().filter( isDocs ), []);
+    });
+    it( "'files' in package.json should not list docs/", () => {
+        assert.deepStrictEqual( pkg.files.filter( isDocs ), []);
+    });
+  });
 });

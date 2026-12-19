@@ -12,11 +12,6 @@ module.exports  = function ( grunt, options ) {
           dest:     `${ options.BUILDDIR }/`
         },{
           expand:   true,
-          cwd:      `${ options.DOCSDIR }`,
-          src:      [ "**/*.md" ],
-          dest:     `${ options.BUILDDIR }/docs/`
-        },{
-          expand:   true,
           flatten:  true,
           filter:   "isFile",
           src:      [ `${ options.TASKSDIR }/*.js` ],
