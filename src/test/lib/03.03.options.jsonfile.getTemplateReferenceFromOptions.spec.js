@@ -60,7 +60,8 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
           expect(() => {
             jsonfile.getTemplateReferenceFromOptions({ }, { options: () => ({ templates })}, "x" );
           }).to.throwException(( error ) => {
-            expect( error.message ).to.contain( "No templates defined in options" );
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.contain( "Invalid option 'templates'" );
           });
       });
     });
@@ -81,6 +82,19 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
         );
 
         expect(result).to.be(null);
+    });
+
+    [ undefined, null ].forEach(( value ) => {
+      it( `should return null if the named template is ${ value }`, () => {
+          const task = { options: () => ({ templates: { name: value }})};
+          expect( jsonfile.getTemplateReferenceFromOptions({ }, task, "name" )).to.be( null );
+      });
+    });
+
+    it( "should not find names that Object.prototype defines (#101)", () => {
+        const task = { options: () => ({ templates: { }})};
+        expect( jsonfile.getTemplateReferenceFromOptions({ }, task, "toString"    )).to.be( null );
+        expect( jsonfile.getTemplateReferenceFromOptions({ }, task, "constructor" )).to.be( null );
     });
 
     it( "should return object template directly if value is plain object", () => {

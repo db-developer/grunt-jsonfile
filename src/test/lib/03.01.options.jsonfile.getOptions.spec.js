@@ -1,6 +1,7 @@
 /**
  *  © 2026, slashlib.org.
  */
+const { inspect } = require( "util" );
 const expect = require( "expect.js" );
 const constants = require( "./00.00.constants" );
 
@@ -41,7 +42,7 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
         const result = jsonfile.getOptions( mockTask );
 
         expect(result).to.be.an("object");
-        expect(result).to.eql({ EOF: false });
+        expect(result).to.eql({ EOF: false, templates: { }});
     });
 
     it( "should override default option EOF when provided", () => {
@@ -122,6 +123,65 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
         expect(() => {
           jsonfile.getOptions( mockTask );
         }).to.throwException();
+    });
+  });
+  describe( "Testing the values of the options with function 'getOptions' (#101)", () => {
+    class Custom { constructor() { this.a = 1; }}
+
+    const bare     = Object.assign( Object.create( null ), { a: 1 });
+    const getValue = ( values ) => jsonfile.getOptions({ options: () => values });
+    const fails    = ( values, path, expected, value ) => {
+      expect(() => { getValue( values ); }).to.throwException(( error ) => {
+        expect( error ).to.be.a( TypeError );
+        expect( error.message ).to.be( `Invalid option '${ path }': expected ${ expected }, got ${ inspect( value )}` );
+      });
+    };
+
+    [[ undefined, false ], [ null, false ], [ false, false ], [ true, true ]].forEach(([ value, result ]) => {
+      it( `should return ${ result } for EOF: ${ inspect( value )}`, () => {
+          expect( getValue({ EOF: value }).EOF ).to.be( result );
+      });
+    });
+    [ 0, 1, "", "false", "true", { }, bare, [ ], () => true, new Date( 0 ), new Custom()].forEach(( value ) => {
+      it( `should throw a TypeError for EOF: ${ inspect( value )}`, () => {
+          fails({ EOF: value }, "EOF", "true, false, null or undefined", value );
+      });
+    });
+
+    [ undefined, null ].forEach(( value ) => {
+      it( `should return a new empty object for templates: ${ inspect( value )}`, () => {
+          const result = getValue({ templates: value }).templates;
+          expect( result ).to.eql({ });
+          expect( getValue({ templates: value }).templates ).not.to.be( result );
+      });
+    });
+    [{ }, Object.assign( Object.create( null ), { one: "file.json" }), { one: "file.json", two: { }, three: bare }].forEach(( value ) => {
+      it( `should accept templates: ${ inspect( value )}`, () => {
+          expect( getValue({ templates: value }).templates ).to.be( value );
+      });
+    });
+    [ true, false, 0, 1, "", "file.json", [ ], () => ({ }), new Date( 0 ), new Custom()].forEach(( value ) => {
+      it( `should throw a TypeError for templates: ${ inspect( value )}`, () => {
+          fails({ templates: value }, "templates", "null, undefined or a plain object", value );
+      });
+    });
+
+    [ undefined, null ].forEach(( value ) => {
+      it( `should accept a named template that is ${ inspect( value )}`, () => {
+          expect(() => { getValue({ templates: { name: value }}); }).not.to.throwException();
+      });
+    });
+    [ true, false, 0, 1, "", [ ], () => ({ }), new Date( 0 ), new Custom(), new String( "a" )].forEach(( value ) => {
+      it( `should throw a TypeError for a named template: ${ inspect( value )}`, () => {
+          fails({ templates: { valid: { }, name: value }}, "templates.name",
+                "null, undefined, a non-empty string or a plain object", value );
+      });
+    });
+
+    it( "should not change the input", () => {
+        const values = Object.freeze({ EOF: null, templates: null, custom: 1 });
+        getValue( values );
+        expect( values ).to.eql({ EOF: null, templates: null, custom: 1 });
     });
   });
 });

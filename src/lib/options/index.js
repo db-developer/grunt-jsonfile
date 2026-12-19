@@ -34,6 +34,15 @@ const jsonfile = require( "./jsonfile" );
 module.exports.getOptions = jsonfile.getOptions;
 
 /**
+ *  Public API function that returns the validated configuration of the
+ *  current target of a `jsonfile` task execution.
+ *
+ *  @function module:grunt-jsonfile/options.getTargetConfig
+ *  @see module:grunt-jsonfile/options/jsonfile.getTargetConfig
+ */
+module.exports.getTargetConfig = jsonfile.getTargetConfig;
+
+/**
  *  Public API function that resolves the effective end-of-file (EOF)
  *  sequence for a `jsonfile` task execution.
  *

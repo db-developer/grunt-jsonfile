@@ -30,16 +30,14 @@ const utils   = require( "../utils"   );
  *  1. If no template is defined for the target, an empty object literal
  *     is returned.
  *
- *  2. If `targetconfig.template` is an object literal, a deep clone of
- *     that object is returned.
+ *  2. If `targetconfig.template` is a plain object, a deep clone of that
+ *     object is returned.
  *
  *  3. If `targetconfig.template` is a string:
- *     a) It is resolved against `options.templates`.
- *     b) If the resolved value is an object, a deep clone is returned.
- *     c) If no template with that name exists, or if `options.templates`
+ *     a) It is resolved against `options.templates`; a deep clone of the
+ *        named template, or the content of its file, is returned.
+ *     b) If no template with that name exists, or if `options.templates`
  *        is not set, the string is treated as a file path.
- *     d) If the named template or `options.templates` is of an
- *        unsupported type, an error is thrown.
  *
  *  Returned objects are deep-cloned using `structuredClone` in order to
  *  guarantee target isolation and prevent cross-target side effects.
@@ -50,28 +48,20 @@ const utils   = require( "../utils"   );
  *  @function module:grunt-jsonfile/tasks/jsonfile.getTemplate
  *  @param   {grunt}      grunt
  *  @param   {grunt.task} task
- *  @param   {Object}     targetconfig
- *  @returns {Object} A JSON object template.
+ *  @param   {Object}     targetconfig - The validated configuration of the target (see
+ *                                       {@link module:grunt-jsonfile/options/jsonfile.getTargetConfig}).
+ *  @returns {*} A JSON object template, or the JSON content of the file.
  */
 module.exports.getTemplate = function getTemplate( grunt, task, targetconfig ) {
-  if ( !targetconfig?.template ) { return {}}
-
-  const reference = targetconfig.template;
+  const reference = targetconfig?.template ?? { };
 
   if ( utils.isPlainObject( reference )) {
-       return structuredClone(reference);
+       return structuredClone( reference );
   }
-  else if ( utils.isString( reference )) {
-       const resolved = options.getTemplateReferenceFromOptions( grunt, task, reference );
 
-       if ( utils.isPlainObject( resolved )) {
-            return structuredClone( resolved );
-       }
-       else return grunt.file.readJSON( reference );
-  }
-  else return {};
+  const resolved = options.getTemplateReferenceFromOptions( grunt, task, reference );
+  return ( resolved === null ) ? grunt.file.readJSON( reference ) : structuredClone( resolved );
 };
-
 /**
  *  Assigns all enumerable own properties from `source` to `destination`.
  *
@@ -307,11 +297,14 @@ module.exports.updateValues = function updateValues( destination, source ) {
  *
  *  Steps:
  *
- *  1. Resolve the JSON template of the target (see `getTemplate`).
- *  2. Apply the values of the target in this order: `set` (see
+ *  1. Validate the configuration of the target (see `getTargetConfig`) and
+ *     the task options (see `getOptions`), before any file is read or
+ *     written.
+ *  2. Resolve the JSON template of the target (see `getTemplate`).
+ *  3. Apply the values of the target in this order: `set` (see
  *     `setValues`), `merge` (see `mergeValues`), `update` (see
  *     `updateValues`).
- *  3. Write the result, indented with 2 spaces and followed by the EOF of
+ *  4. Write the result, indented with 2 spaces and followed by the EOF of
  *     the task options (see `getEOF`), to every path in `dest` (a single
  *     path or an array of paths; default: `<target>.json`).
  *
@@ -319,28 +312,19 @@ module.exports.updateValues = function updateValues( destination, source ) {
  *  @param   {grunt}      grunt - The Grunt runtime instance.
  *  @param   {grunt.task} task  - The current Grunt task instance.
  *  @returns {undefined}
+ *  @throws  {TypeError} If an option or a property of the target has an
+ *                       invalid value (#101).
  */
 module.exports.runTask = function runTask( grunt, task ) {
-  const targetconfig = task.data || /* istanbul ignore next */ { };
+  const targetconfig = options.getTargetConfig( task );
+  const eof          = options.getEOF( task );
+  const jsontemplate = module.exports.getTemplate( grunt, task, targetconfig );
 
-  let   jsontemplate = module.exports.getTemplate( grunt, task, targetconfig );
+  if ( targetconfig.set    ) { module.exports.setValues(    jsontemplate, targetconfig.set    ); }
+  if ( targetconfig.merge  ) { module.exports.mergeValues(  jsontemplate, targetconfig.merge  ); }
+  if ( targetconfig.update ) { module.exports.updateValues( jsontemplate, targetconfig.update ); }
 
-  if ( targetconfig && ( targetconfig.set )) {
-        module.exports.setValues( jsontemplate, targetconfig.set );
-  }
-
-  if ( targetconfig && ( targetconfig.merge )) {
-        module.exports.mergeValues( jsontemplate, targetconfig.merge );
-  }
-
-  if ( targetconfig && ( targetconfig.update )) {
-        module.exports.updateValues( jsontemplate, targetconfig.update );
-  }
-
-  let destinations = targetconfig.dest || /* istanbul ignore next */ `${ task.target }.json`;
-  let eof          = options.getEOF( task );
-  if ( ! Array.isArray( destinations )) { destinations = [ destinations ]; }
-  destinations.forEach( function( destfile ) {
+  targetconfig.dest.forEach(( destfile ) => {
     grunt.file.write( destfile, JSON.stringify( jsontemplate, null, 2 ) + eof );
   });
 }

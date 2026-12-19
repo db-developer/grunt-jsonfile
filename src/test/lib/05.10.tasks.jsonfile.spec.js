@@ -97,4 +97,49 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
         expect( calls ).to.eql([ "read missing.json" ]);
     });
   });
+  describe( "Testing function 'runTask' with the values of options and target (#101)", () => {
+    // runs the task with a stub of grunt.file and returns the calls of it
+    function run( options, data ) {
+      const calls = [ ];
+      const grunt = { file: {
+        readJSON: ( path          ) => { calls.push([ "read",  path          ]); return { file: path }; },
+        write:    ( path, content ) => { calls.push([ "write", path, content ]); }
+      }};
+      let error;
+      try { jsonfile.runTask( grunt, { target: "name", data, options: () => options }); }
+      catch ( failure ) { error = failure; }
+      return { calls, error };
+    }
+
+    [
+      [ "EOF",            { EOF: "false" },              { template: "file.json" }],
+      [ "templates",      { templates: "file.json" },    { template: { }}],
+      [ "templates.name", { templates: { name: 1 }},     { template: "file.json" }],
+      [ "name",           { },                           "file.json" ],
+      [ "template",       { },                           { template: true }],
+      [ "set",            { },                           { template: "file.json", set:    1 }],
+      [ "merge",          { },                           { template: "file.json", merge:  1 }],
+      [ "update",         { },                           { template: "file.json", update: 1 }],
+      [ "dest",           { },                           { template: "file.json", dest: [ "a.json", 1 ]}]
+    ].forEach(([ path, options, data ]) => {
+      it( `should fail before it reads or writes a file if '${ path }' is invalid`, () => {
+          const { calls, error } = run( options, data );
+          expect( error ).to.be.a( TypeError );
+          expect( error.message ).to.contain( `Invalid option '${ path }'` );
+          expect( calls ).to.eql([ ]);
+      });
+    });
+    it( "should write an empty object to '<target>.json' if the target sets nothing", () => {
+        expect( run({ }, undefined )).to.eql({ calls: [[ "write", "name.json", "{}" ]], error: undefined });
+    });
+    it( "should skip 'set', 'merge' and 'update' if they are false", () => {
+        const { calls, error } = run({ }, { template: { a: 1 }, set: false, merge: false, update: false, dest: "a.json" });
+        expect( error ).to.be( undefined );
+        expect( calls ).to.eql([[ "write", "a.json", '{\n  "a": 1\n}' ]]);
+    });
+    it( "should apply 'set', 'merge' and 'update' in this order", () => {
+        const { calls } = run({ }, { template: { a: 0 }, set: { a: 1, b: 1, c: 1 }, merge: { b: 2, c: 2 }, update: { c: 3 }, dest: "a.json" });
+        expect( JSON.parse( calls[ 0 ][ 2 ])).to.eql({ a: 1, b: 2, c: 3 });
+    });
+  });
 });

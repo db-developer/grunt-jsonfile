@@ -54,16 +54,18 @@ describe( "05.01.tasks.jsonfile.getTemplate.spec.js", () => {
         const result = jsonfile.getTemplate( env.grunt, env.task, targetconfig );
         expect( JSON.stringify( result ) === JSON.stringify( env.grunt.file.readJSON( "package.json" ) )).to.be.ok();
     });
-    it("should return empty object for resolved template of unsupported type", () => {
-        const template      = 12345;
-        const targetconfig  = { template };
-
-        expect(() => {
-            jsonfile.getTemplate( env.grunt, env.task, targetconfig );
-        }).not.to.throwException(/* ( error ) => { console.log( "===>", error )} */);
-
-        const result = jsonfile.getTemplate(env.grunt, env.task, targetconfig);
-        expect(JSON.stringify(result) === JSON.stringify({})).to.be.ok();
-    });      
+    it( "should return the content of a named template file, whatever JSON it holds (#101)", () => {
+        const content = [ 1, 2 ];
+        const grunt   = { file: { readJSON: ( path ) => { expect( path ).to.be( "list.json" ); return content; }}};
+        const task    = { options: () => ({ templates: { list: "list.json" }})};
+        const result  = jsonfile.getTemplate( grunt, task, { template: "list" });
+        expect( result ).to.eql( content );
+        expect( result ).not.to.be( content );
+    });
+    it( "should read a file whose name Object.prototype defines (#101)", () => {
+        const grunt = { file: { readJSON: ( path ) => ({ path })}};
+        const task  = { options: () => ({ templates: { }})};
+        expect( jsonfile.getTemplate( grunt, task, { template: "toString" })).to.eql({ path: "toString" });
+    });
   });
 });

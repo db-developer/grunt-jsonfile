@@ -9,6 +9,7 @@
     * [.isPlainObject(value)](#module_grunt-jsonfile/utils.isPlainObject) ⇒ <code>boolean</code>
     * [.isPrimitive(value)](#module_grunt-jsonfile/utils.isPrimitive) ⇒ <code>boolean</code>
     * [.isString(value)](#module_grunt-jsonfile/utils.isString) ⇒ <code>boolean</code>
+    * [.isNonEmptyString(value)](#module_grunt-jsonfile/utils.isNonEmptyString) ⇒ <code>boolean</code>
 
 
 <br><a name="module_grunt-jsonfile/utils.isPlainObject"></a>
@@ -16,15 +17,13 @@
 ### grunt-jsonfile/utils.isPlainObject(value) ⇒ <code>boolean</code>
 > Determines whether the given value is a plain object literal.
 > 
->  This function strictly detects plain object literals (e.g. `{ ... }`).
+>  This function strictly detects plain object literals (e.g. `{ ... }`)
+>  and objects without a prototype (`Object.create(null)`, #101).
 >  It excludes arrays, dates, maps, sets, class instances, buffers,
 >  and all other non-plain object types.
-> 
->  ⚠ Objects created via `Object.create(null)` are NOT considered plain
->  objects by this implementation because their prototype is `null`.
 
 **Returns**: <code>boolean</code> - Returns `true` if `value` is a non-null object whose
-                     prototype is exactly `Object.prototype`; otherwise `false`.  
+                     prototype is `Object.prototype` or `null`; otherwise `false`.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -33,7 +32,7 @@
 **Example**  
 ```js
 isPlainObject({})                  // true
-   isPlainObject(Object.create(null)) // false
+   isPlainObject(Object.create(null)) // true
    isPlainObject([])                  // false
    isPlainObject(new Date())          // false
 
@@ -94,6 +93,22 @@ isPlainObject({})                  // true
 
 **Returns**: <code>boolean</code> - Returns `true` if the value is a string primitive
                      or a boxed `String` instance; otherwise `false`.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| value | <code>\*</code> | The value to test. |
+
+
+<br><a name="module_grunt-jsonfile/utils.isNonEmptyString"></a>
+
+### grunt-jsonfile/utils.isNonEmptyString(value) ⇒ <code>boolean</code>
+> Determines whether a given value is a non-empty string primitive.
+> 
+>  Task options accept no other strings: an empty string and boxed `String`
+>  objects return `false`. For JSON values see `isString`.
+
+**Returns**: <code>boolean</code> - Returns `true` if the value is a string primitive
+                     with at least one character; otherwise `false`.  
 
 | Param | Type | Description |
 | --- | --- | --- |

@@ -122,7 +122,7 @@ other Grunt tasks.
 
 ### defining an EOF
 
-If `options.EOF` is truthy, generated JSON files will end with an
+If `options.EOF` is `true`, generated JSON files will end with an
 operating‑system‑specific end‑of‑line character.
 
 ``` javascript
@@ -134,6 +134,28 @@ const jsonfile = {
 ```
 
 This is useful for tools that expect files to end with a newline.
+
+| `options.EOF` | Result |
+| --- | --- |
+| not set, `undefined`, `null`, `false` | no end‑of‑line character |
+| `true` | end‑of‑line character appended |
+| any other value | the task fails |
+
+The task does not interpret strings. A value that comes from outside,
+for example from the environment, where every value is a string, has to
+be converted to a boolean in the `Gruntfile.js`:
+
+``` javascript
+const jsonfile = {
+  options: {
+    EOF: process.env.JSON_EOF !== "false"   // only "false" switches it off
+  }
+};
+```
+
+`Boolean( process.env.JSON_EOF )` does not work: `Boolean( "false" )` is
+`true`. A string such as `"false"` fails the task with an error that
+names the option and the value.
 
 ------------------------------------------------------------------------
 
@@ -165,12 +187,32 @@ const jsonfile = {
 };
 ```
 
+| `options.templates` | Result |
+| --- | --- |
+| not set, `undefined`, `null` | no named templates |
+| a plain object | its keys are the names of the templates |
+| any other value | the task fails |
+
+| `options.templates.<name>` | Result |
+| --- | --- |
+| `undefined`, `null` | no template with this name |
+| a non-empty string | path to a JSON file |
+| a plain object | the template itself |
+| any other value | the task fails, even if no target uses the template |
+
 ------------------------------------------------------------------------
 
 ### defining templates inside a target
 
 A target may define its template directly instead of referencing
 `options.templates`.
+
+| `template` | Result |
+| --- | --- |
+| not set, `undefined`, `null` | the target starts with an empty object |
+| a non-empty string | the [named template](#referencing-templates), or the path to a JSON file if there is no template with this name |
+| a plain object | the template itself |
+| any other value | the task fails |
 
 #### Template from file
 
@@ -235,6 +277,44 @@ const jsonfile = {
 
 If `dest` is an array, the generated JSON file will be written to each
 path.
+
+| `dest` | Result |
+| --- | --- |
+| not set, `undefined`, `null` | written to `<target>.json` in the working directory of Grunt |
+| a non-empty string | written to this path |
+| a non-empty array of non-empty strings | written to each path |
+| any other value, also an empty array | the task fails |
+
+------------------------------------------------------------------------
+
+### changing template values
+
+A target changes its template with `set`, `merge` and `update`, in this
+order. The following sections describe each of them. All three accept the
+same values:
+
+| `set`, `merge`, `update` | Result |
+| --- | --- |
+| not set, `undefined`, `null`, `false` | the step is skipped |
+| a plain object | its values are applied to the template |
+| any other value | the task fails |
+
+`false` allows a condition in the `Gruntfile.js`:
+
+``` javascript
+const jsonfile = {
+  target1: {
+    template: "config/template.json",
+    dest:     "build/file.json",
+    set:      isRelease && { version: "1.0.0" }
+  }
+};
+```
+
+The task checks all options and the target before it reads or writes a
+file. An error names the option and the value, for example
+`Invalid option 'set': expected false, null, undefined or a plain object,
+got 1`. Unknown options and target properties are ignored.
 
 ------------------------------------------------------------------------
 
@@ -342,9 +422,6 @@ const jsonfile = {
   }
 };
 ```
-
-The task applies the values of a target in the order `set`, `merge`,
-`update`.
 
 ------------------------------------------------------------------------
 
