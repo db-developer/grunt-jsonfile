@@ -77,7 +77,6 @@ describe( "00.10.config.tools.manifest.spec.js", () => {
         expect( result.version ).to.be( pkg.version );
         expect( result.engines ).to.eql({ node: ">=24" });
         expect( result.main    ).to.be( "tasks/tasks.js" );
-        expect( result.files   ).to.contain( "AGENTS.md" );
         expect( result.files   ).to.contain( "AI.md" );
         expect( result.files   ).to.contain( "CHANGELOG.md" );
         expect( result ).not.to.have.property( "scripts"          );

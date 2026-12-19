@@ -24,7 +24,8 @@ describe( "00.01.initial.spec.ts", () => {
     const pkg    = require( "../../../package.json" );
     const copy   = require( "../../../.config/grunt/copy" );
     const config = copy( grunt, { BUILDDIR: "build", DOCSDIR: "docs", TASKSDIR: "src/tasks" });
-    const isDocs = ( entry ) => entry === "docs" || entry.startsWith( "docs/" );
+    // material for contributors and coding agents
+    const isInternal = ( entry ) => entry === "AGENTS.md" || entry === "docs" || entry.startsWith( "docs/" );
 
     /**
      *  Returns the paths, relative to build/, that copy:build writes.
@@ -43,11 +44,11 @@ describe( "00.01.initial.spec.ts", () => {
           assert.ok( copied.includes( file ), `Not copied into build/: ${ file }` );
         });
     });
-    it( "copy:build should copy nothing from docs/", () => {
-        assert.deepStrictEqual( copiedPaths().filter( isDocs ), []);
+    it( "copy:build should copy neither AGENTS.md nor docs/", () => {
+        assert.deepStrictEqual( copiedPaths().filter( isInternal ), []);
     });
-    it( "'files' in package.json should not list docs/", () => {
-        assert.deepStrictEqual( pkg.files.filter( isDocs ), []);
+    it( "'files' in package.json should list neither AGENTS.md nor docs/", () => {
+        assert.deepStrictEqual( pkg.files.filter( isInternal ), []);
     });
   });
 });

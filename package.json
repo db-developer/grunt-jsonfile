@@ -29,7 +29,6 @@
   "files": [
     "tasks",
     "lib",
-    "AGENTS.md",
     "AI.md",
     "CHANGELOG.md"
   ],
