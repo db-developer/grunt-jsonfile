@@ -59,6 +59,8 @@ Main capabilities:
   - [Frameworks used for testing, building,
     etc.](docs/frameworks.md)
   - [Obsidian vault and its plugins](docs/obsidian.md)
+  - [Design decisions and why the project deviates from common
+    practice](docs/design-decisions.md)
   - [API of package grunt-jsonfile](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)\
