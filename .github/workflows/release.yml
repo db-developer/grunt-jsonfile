@@ -1,10 +1,9 @@
 # Release workflow (npm library, built with Grunt).
 # Runs when a GitHub release is published. It fails when the version in
 # package.json does not match the release tag, or when this version is
-# already on npm. It then runs the tests (including check_outdated and
-# ESLint), the coverage run with its 100 % thresholds, the API
-# documentation and the build, packs build/ into dist/ and publishes
-# exactly this package to npm with npm trusted publishing.
+# already on npm. It then runs the tests (including check_outdated, ESLint
+# and the 100 % coverage thresholds) and the build, packs build/ into dist/
+# and publishes exactly this package to npm with npm trusted publishing.
 
 name: Release
 
@@ -47,14 +46,8 @@ jobs:
             echo "$name@$version is already published on npm"; exit 1
           fi
 
-      - name: Run tests (check_outdated, ESLint, mocha)
+      - name: Run tests including coverage (check_outdated, ESLint, mocha)
         run: npx grunt test
-
-      - name: Run tests including coverage
-        run: npx grunt coverage
-
-      - name: Generate API documentation
-        run: npx grunt docs
 
       - name: Build
         run: npx grunt build
