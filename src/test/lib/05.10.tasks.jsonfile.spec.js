@@ -4,7 +4,7 @@
 const expect = require( "expect.js" );
 const constants = require( "./00.00.constants" );
 
-describe( "05.10.tasks.jsonfile.runTask.spec.js", () => {
+describe( "05.10.tasks.jsonfile.spec.js", () => {
   let env;
 
   // mocha waits for the hook, so no test runs before the test environment is resolved (#62)

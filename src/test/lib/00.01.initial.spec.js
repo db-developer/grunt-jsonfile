@@ -7,7 +7,7 @@
 const assert = require( "assert" );
 const constants = require( "./00.00.constants" );
 
-describe( "00.01.initial.spec.ts", () => {
+describe( "00.01.initial.spec.js", () => {
   // mocha waits for the hook, so no test runs before the test environment is resolved (#62)
   before( async () => { await constants.env; });
 

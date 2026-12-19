@@ -2,10 +2,15 @@
  *  © 2026, slashlib.org.
  */
 const expect = require( "expect.js" );
-// const constants = require( "./00.00.constants" );
-// const env       = await constants.env;
 
-describe( "03.01.options.jsonfile.spec.js", () => {
+describe( "03.00.options.jsonfile.spec.js", () => {
+  // Enable this block if a test needs the test environment (grunt, task):
+  // const constants = require( "./00.00.constants" );
+  // let   env;
+  //
+  // // mocha waits for the hook, so no test runs before the test environment is resolved (#62)
+  // before( async () => { env = await constants.env; });
+
   const jsonfile = require( "../../lib/options/jsonfile" );
 
   describe( "Testing exports of module 'lib/options/jsonfile'", () => {
