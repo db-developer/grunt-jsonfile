@@ -23,11 +23,6 @@ describe( "05.04.tasks.jsonfile.updateValues.spec.js", () => {
         expect(() => { jsonfile.updateValues( destination, undefined )}).to.throwException();
         expect(() => { jsonfile.updateValues( destination, null      )}).to.throwException();
     });
-    it( "should be callable with 'destination' { } and 'source' {undefined|null}", () => {
-        const destination = { };
-        const source      = { dummy: "value" };
-        expect(() => { jsonfile.updateValues( destination, source ); }).not.to.throwException();
-    });
     it( "should be callable with 'destination' { 0 } and 'source' { 1 }", () => {
         const destination = { };
         const source      = { dummy: "value" };
@@ -40,13 +35,13 @@ describe( "05.04.tasks.jsonfile.updateValues.spec.js", () => {
         expect(() => { jsonfile.updateValues( destination, source ); }).not.to.throwException();
         expect( JSON.stringify( destination ) === JSON.stringify({ hurz: false, dummy: "value" })).to.be.ok();
     });
-    it( "should be callable with 'destination' { 2 } and 'source' { 2 }", () => {
+    it( "should replace a value with null and keep other properties", () => {
         const destination = { hurz: "to be replaced", gnarf: "gnarf" };
         const source      = { hurz: null, dummy: "value" };
         expect(() => { jsonfile.updateValues( destination, source ); }).not.to.throwException();
         expect( JSON.stringify( destination ) === JSON.stringify({ hurz: null, gnarf: "gnarf", dummy: "value" })).to.be.ok();
     });
-    it( "should be callable with 'destination' { 2 } and 'source' { 2 }", () => {
+    it( "should delete a property if its value is undefined and keep the others", () => {
         const destination = { hurz: "to be deleted", gnarf: "gnarf" };
         const source      = { hurz: undefined, dummy: "value" };
         expect(() => { jsonfile.updateValues( destination, source ); }).not.to.throwException();
@@ -58,13 +53,13 @@ describe( "05.04.tasks.jsonfile.updateValues.spec.js", () => {
         expect(() => { jsonfile.updateValues( destination, source ); }).not.to.throwException();
         expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
     });
-    it( "should be callable with 'destination' { 3 } and 'source' { 4 }", () => {
+    it( "should replace the elements of an array by index", () => {
         const destination = { hurz: [ 1, 2, 3 ]};
         const source      = { hurz: [ 3, 4, 5 ]};
         expect(() => { jsonfile.updateValues( destination, source ); }).not.to.throwException();
         expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
     });
-    it( "should be callable with 'destination' { 3 } and 'source' { 4 }", () => {
+    it( "should replace a string with a boxed String", () => {
         const destination = { hurz: "test" };
         const source      = { hurz: new String( "fun" ) };
         expect(() => { jsonfile.updateValues( destination, source ); }).not.to.throwException();
@@ -73,21 +68,23 @@ describe( "05.04.tasks.jsonfile.updateValues.spec.js", () => {
     it( "should not be callable with 'destination' { 1 } and 'source' { fn }", () => {
         const destination = { hurz: "test" };
         const source      = { hurz: function( ) { return 3; }};
-        expect(() => { jsonfile.updateValues( destination, source ); }).to.throwException();
+        expect(() => { jsonfile.updateValues( destination, source ); }).to.throwException(( error ) => {
+          expect( error.name ).to.be( "DataCloneError" );
+        });
     });
-    it( "should be callable with 'destination' { 3 } and 'source' { 4 }", () => {
+    it( "should replace a string with a Date", () => {
         const destination = { hurz: "test" };
         const source      = { hurz: new Date() };
         expect(() => { jsonfile.updateValues( destination, source ); }).not.to.throwException();
         expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
     });
-    it( "should be callable with 'destination' { 3 } and 'source' { 4 }", () => {
+    it( "should replace a string with an object", () => {
         const destination = { hurz: "test" };
         const source      = { hurz: { blubb: "blubb" }};
         expect(() => { jsonfile.updateValues( destination, source ); }).not.to.throwException();
         expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
     });
-    it( "should be callable with 'destination' { 3 } and 'source' { 4 }", () => {
+    it( "should update a value in a nested object", () => {
         const destination = { hurz: { blubb: "test"  }};
         const source      = { hurz: { blubb: "blubb" }};
         expect(() => { jsonfile.updateValues( destination, source ); }).not.to.throwException();
@@ -97,15 +94,21 @@ describe( "05.04.tasks.jsonfile.updateValues.spec.js", () => {
   // => Edge-case tests for updateValues
   describe("Edge-cases on function 'updateValues'", () => {
     it("should throw TypeError if destination is not a plain object", () => {
-        expect(() => jsonfile.updateValues(null, {})).to.throwException();
-        expect(() => jsonfile.updateValues([], {})).to.throwException();
-        expect(() => jsonfile.updateValues("string", {})).to.throwException();
+        [ null, [], "string" ].forEach(( dest ) => {
+          expect(() => jsonfile.updateValues(dest, {})).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.be( "updateValues: destination must be a plain object." );
+          });
+        });
     });
 
     it("should throw TypeError if source is not a plain object", () => {
-        expect(() => jsonfile.updateValues({}, null)).to.throwException();
-        expect(() => jsonfile.updateValues({}, [])).to.throwException();
-        expect(() => jsonfile.updateValues({}, "string")).to.throwException();
+        [ null, [], "string" ].forEach(( src ) => {
+          expect(() => jsonfile.updateValues({}, src)).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.be( "updateValues: source must be a plain object." );
+          });
+        });
     });
 
     it("should delete destination property if source value is undefined", () => {
@@ -162,7 +165,9 @@ describe( "05.04.tasks.jsonfile.updateValues.spec.js", () => {
     it("should throw if structuredClone fails due to uncloneable source", () => {
         const dest = {};
         const src  = { a: () => {} };
-        expect(() => jsonfile.updateValues(dest, src)).to.throwException();
+        expect(() => jsonfile.updateValues(dest, src)).to.throwException(( error ) => {
+          expect( error.name ).to.be( "DataCloneError" );
+        });
     });
   });    
 });

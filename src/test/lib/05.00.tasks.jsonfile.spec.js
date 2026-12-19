@@ -29,7 +29,7 @@ describe( "05.00.tasks.jsonfile.spec.js", () => {
         expect( jsonfile.mergeValues  ).not.to.be( null       );
         expect( jsonfile.mergeValues  ).to.be.a(   "function" );
     });
-    it( "Function 'mergeValues' should exist", () => {
+    it( "Function 'updateValues' should exist", () => {
         expect( jsonfile.updateValues ).not.to.be( undefined  );
         expect( jsonfile.updateValues ).not.to.be( null       );
         expect( jsonfile.updateValues ).to.be.a(   "function" );

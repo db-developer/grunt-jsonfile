@@ -24,7 +24,7 @@ describe( "03.00.options.jsonfile.spec.js", () => {
         expect( jsonfile.getEOF ).not.to.be( null       );
         expect( jsonfile.getEOF ).to.be.a(   "function" );
     });
-    it( "Function 'getTemplateFromOptions' should exist", () => {
+    it( "Function 'getTemplateReferenceFromOptions' should exist", () => {
         expect( jsonfile.getTemplateReferenceFromOptions ).not.to.be( undefined  );
         expect( jsonfile.getTemplateReferenceFromOptions ).not.to.be( null       );
         expect( jsonfile.getTemplateReferenceFromOptions ).to.be.a(   "function" );

@@ -1,6 +1,7 @@
 /**
  *  © 2026, slashlib.org.
  */
+const os     = require( "node:os"   );
 const expect = require( "expect.js" );
 const constants = require( "./00.00.constants" );
 
@@ -20,6 +21,20 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
     });
   });
   describe( "Testing function 'runTask' of module 'lib/tasks/jsonfile'", () => {
+    // deletes the files in 'dest', so that no file of an earlier test is read
+    function deleteFiles() {
+      [ env.task.data.dest ].flat().forEach(( path ) => {
+        if ( env.grunt.file.exists( path )) { env.grunt.file.delete( path ); }
+      });
+    }
+
+    // the files in 'dest' must have the content, followed by the EOF of the task options
+    function expectFiles( content ) {
+      [ env.task.data.dest ].flat().forEach(( path ) => {
+        expect( env.grunt.file.read( path )).to.be( JSON.stringify( content, null, 2 ) + os.EOL );
+      });
+    }
+
     it( "should not be callable without arguments.", () => {
         const errmsg = "Cannot read properties of undefined (reading 'data')";
         expect(() => { jsonfile.runTask()}).to.throwException(( error ) => {
@@ -32,40 +47,50 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
         expect(() => { jsonfile.runTask( env.grunt )}).to.throwException();
     });
     it( "should be callable with argument grunt {grunt} and task {grunt.task} and resolve", () => {
+        deleteFiles();
         expect(() => { 
           jsonfile.runTask( env.grunt, env.task );
         }).not.to.throwException(/* ( error ) => { console.log( error )} */);
+        expectFiles({ });
     });
     it( "should be callable with argument grunt {grunt}, task {grunt.task} and task.data.set { dummy: 'value' } and resolve", () => {
         env.task.data.set   = { dummy: "value" };
         env.task.data.merge = undefined;
+        deleteFiles();
         expect(() => { 
           jsonfile.runTask( env.grunt, env.task );
         }).not.to.throwException(/* ( error ) => { console.log( error )} */);
+        expectFiles({ dummy: "value" });
     });
     it( "should be callable with argument grunt {grunt}, task {grunt.task} and task.data.merge { dummy: 'value' } and resolve", () => {
         env.task.data.set   = undefined;
         env.task.data.merge = { dummy: "value" };
+        deleteFiles();
         expect(() => { 
           jsonfile.runTask( env.grunt, env.task );
         }).not.to.throwException(/* ( error ) => { console.log( error )} */);
+        expectFiles({ dummy: "value" });
     });
     it( "should be callable with argument grunt {grunt}, task {grunt.task} and task.data.dest {Array} and resolve", () => {
         env.task.data.set   = undefined;
         env.task.data.merge = undefined;
         env.task.data.dest  = [ "./src/test/tmp/target2.json", "./src/test/tmp/target3.json" ];
+        deleteFiles();
         expect(() => { 
           jsonfile.runTask( env.grunt, env.task );
         }).not.to.throwException(/* ( error ) => { console.log( error )} */);
+        expectFiles({ });
     });
-    it( "should be callable with argument grunt {grunt}, task {grunt.task} and task.data.dest {Array} and resolve", () => {
+    it( "should be callable with argument grunt {grunt}, task {grunt.task} and task.data.dest {Array}, task.data.update { fun: 'value' } and resolve", () => {
         env.task.data.set    = undefined;
         env.task.data.merge  = undefined;
         env.task.data.update = { fun: "value" };
         env.task.data.dest   = [ "./src/test/tmp/target2.json", "./src/test/tmp/target3.json" ];
+        deleteFiles();
         expect(() => { 
           jsonfile.runTask( env.grunt, env.task );
         }).not.to.throwException(/* ( error ) => { console.log( error )} */);
+        expectFiles({ fun: "value" });
     });
   });
   describe( "Testing function 'runTask' with a file path in 'template' and no named templates (#102)", () => {
