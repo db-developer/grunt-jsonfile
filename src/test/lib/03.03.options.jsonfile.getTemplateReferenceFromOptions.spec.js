@@ -49,9 +49,9 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
       [ "undefined", { templates: undefined }],
       [ "null",      { templates: null      }]
     ].forEach(([ title, options ]) => {
-      it( `should return null if options.templates is ${ title }`, () => {
+      it( `should return undefined if options.templates is ${ title }`, () => {
           const result = jsonfile.getTemplateReferenceFromOptions({ }, { options: () => options }, "x" );
-          expect( result ).to.be( null );
+          expect( result ).to.be( undefined );
       });
     });
 
@@ -66,7 +66,7 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
       });
     });
 
-    it( "should return null if template name does not exist", () => {
+    it( "should return undefined if template name does not exist", () => {
         const mockTask = {
           options: () => ({
             templates: { existing: {} }
@@ -81,20 +81,20 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
           "missing"
         );
 
-        expect(result).to.be(null);
+        expect(result).to.be(undefined);
     });
 
     [ undefined, null ].forEach(( value ) => {
-      it( `should return null if the named template is ${ value }`, () => {
+      it( `should return undefined if the named template is ${ value }`, () => {
           const task = { options: () => ({ templates: { name: value }})};
-          expect( jsonfile.getTemplateReferenceFromOptions({ }, task, "name" )).to.be( null );
+          expect( jsonfile.getTemplateReferenceFromOptions({ }, task, "name" )).to.be( undefined );
       });
     });
 
     it( "should not find names that Object.prototype defines (#101)", () => {
         const task = { options: () => ({ templates: { }})};
-        expect( jsonfile.getTemplateReferenceFromOptions({ }, task, "toString"    )).to.be( null );
-        expect( jsonfile.getTemplateReferenceFromOptions({ }, task, "constructor" )).to.be( null );
+        expect( jsonfile.getTemplateReferenceFromOptions({ }, task, "toString"    )).to.be( undefined );
+        expect( jsonfile.getTemplateReferenceFromOptions({ }, task, "constructor" )).to.be( undefined );
     });
 
     it( "should return object template directly if value is plain object", () => {
@@ -140,6 +140,12 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
         );
 
         expect(result).to.eql({ loaded: true });
+    });
+
+    it( "should return null if the file of the named template contains null (#114)", () => {
+        const grunt = { file: { readJSON: () => null }};
+        const task  = { options: () => ({ templates: { name: "null.json" }})};
+        expect( jsonfile.getTemplateReferenceFromOptions( grunt, task, "name" )).to.be( null );
     });
 
     it( "should throw if grunt.file.readJSON is missing when template is string", () => {

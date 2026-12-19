@@ -190,17 +190,19 @@
 >    1. The given `templatename` is used as key in `options.templates`.
 >       Only own properties count, not those of `Object.prototype`.
 >    2. If no template with that name exists, or if `options.templates`
->       or the named template is not set, `undefined` or `null`, `null` is
->       returned. The caller then treats the name as a file path (#102).
+>       or the named template is not set, `undefined` or `null`,
+>       `undefined` is returned. The caller then treats the name as a file
+>       path (#102).
 >    3. If the template is a string, it is interpreted as a file path and
->       loaded via `grunt.file.readJSON(...)`.
+>       loaded via `grunt.file.readJSON(...)`. The result is `null` if the
+>       file contains `null` (#114).
 >    4. If the template is a plain object, it is returned as-is.
 > 
 >  No deep cloning is performed. Objects stored in `options.templates`
 >  are returned by reference.
 
 **Returns**: <code>\*</code> - The resolved template: an object, the JSON content of the
-               file, or `null` if there is no template with the given name.  
+               file, or `undefined` if there is no template with the given name.  
 **Throws**:
 
 - <code>TypeError</code> If an option has an invalid value (propagated from `getOptions`).

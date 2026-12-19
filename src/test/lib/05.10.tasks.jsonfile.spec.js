@@ -142,4 +142,48 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
         expect( JSON.parse( calls[ 0 ][ 2 ])).to.eql({ a: 1, b: 2, c: 3 });
     });
   });
+  describe( "Testing function 'runTask' with template files that do not contain an object (#114)", () => {
+    // runs the task with a file that has the given content and returns what it wrote
+    function run( content, data ) {
+      const written = [ ];
+      const grunt   = { file: {
+        readJSON: ( path ) => { expect( path ).to.be( "file.json" ); return content; },
+        write:    ( path, text ) => { written.push( text ); }
+      }};
+      const options = { templates: { named: "file.json" }};
+      let error;
+      try { jsonfile.runTask( grunt, { target: "name", data, options: () => options }); }
+      catch ( failure ) { error = failure; }
+      return { written, error };
+    }
+
+    [
+      [ [ 1, 2 ], "[ 1, 2 ]" ],
+      [ null,     "null"     ],
+      [ "text",   "'text'"   ],
+      [ 0,        "0"        ],
+      [ false,    "false"    ]
+    ].forEach(([ content, shown ]) => {
+      [ "named", "file.json" ].forEach(( template ) => {
+        it( `should write ${ shown } from template '${ template }' if no step is set`, () => {
+            const { written, error } = run( content, { template });
+            expect( error ).to.be( undefined );
+            expect( written ).to.eql([ JSON.stringify( content, null, 2 )]);
+        });
+        [ "set", "merge", "update" ].forEach(( step ) => {
+          it( `should fail and write nothing if '${ step }' meets ${ shown } from template '${ template }'`, () => {
+              const { written, error } = run( content, { template, [ step ]: { a: 1 }});
+              expect( error ).to.be.a( TypeError );
+              expect( error.message ).to.be(
+                `Target 'name': '${ step }' needs a plain object, but template '${ template }' contains ${ shown }` );
+              expect( written ).to.eql([ ]);
+          });
+        });
+      });
+    });
+    it( "should name the first step if several steps are set", () => {
+        const { error } = run([ ], { template: "named", merge: { a: 1 }, update: { a: 1 }});
+        expect( error.message ).to.contain( "'merge' needs a plain object" );
+    });
+  });
 });

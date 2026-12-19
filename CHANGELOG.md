@@ -26,6 +26,11 @@ This file records every change that affects users of the package, including chan
 
 - `merge` no longer removes duplicates that an array of the template
   contains. The README describes how `merge` treats arrays (#110)
+- Misleading errors for template files that do not contain an object (#114):
+  - a named template whose file contains `null` is written as `null`. Before,
+    the task tried to read a file with the name of the template
+  - if `set`, `merge` or `update` is set for a file that contains e.g. an
+    array or `null`, the error names the target, the template and the value
 
 ### Security
 

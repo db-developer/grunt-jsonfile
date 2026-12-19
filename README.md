@@ -316,6 +316,11 @@ file. An error names the option and the value, for example
 `Invalid option 'set': expected false, null, undefined or a plain object,
 got 1`. Unknown options and target properties are ignored.
 
+`set`, `merge` and `update` need a template that is an object. If a template
+file contains another JSON value, e.g. an array or `null`, the task fails as
+soon as one of them is set, and writes nothing. Without them, the value is
+written as it is.
+
 ------------------------------------------------------------------------
 
 ### setting template values

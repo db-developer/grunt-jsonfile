@@ -221,10 +221,12 @@ module.exports.getEOF = function getEOF( task ) {
  *    1. The given `templatename` is used as key in `options.templates`.
  *       Only own properties count, not those of `Object.prototype`.
  *    2. If no template with that name exists, or if `options.templates`
- *       or the named template is not set, `undefined` or `null`, `null` is
- *       returned. The caller then treats the name as a file path (#102).
+ *       or the named template is not set, `undefined` or `null`,
+ *       `undefined` is returned. The caller then treats the name as a file
+ *       path (#102).
  *    3. If the template is a string, it is interpreted as a file path and
- *       loaded via `grunt.file.readJSON(...)`.
+ *       loaded via `grunt.file.readJSON(...)`. The result is `null` if the
+ *       file contains `null` (#114).
  *    4. If the template is a plain object, it is returned as-is.
  *
  *  No deep cloning is performed. Objects stored in `options.templates`
@@ -235,7 +237,7 @@ module.exports.getEOF = function getEOF( task ) {
  *  @param    {grunt.task}  task         - The Grunt task context providing `task.options()`.
  *  @param    {string}      templatename - The logical template key to resolve.
  *  @returns  {*} The resolved template: an object, the JSON content of the
- *                file, or `null` if there is no template with the given name.
+ *                file, or `undefined` if there is no template with the given name.
  *  @throws   {TypeError} If an option has an invalid value (propagated from `getOptions`).
  *  @throws   {Error}     If `grunt.file.readJSON` fails (e.g. invalid path or
  *                        invalid JSON content).
@@ -243,8 +245,8 @@ module.exports.getEOF = function getEOF( task ) {
 module.exports.getTemplateReferenceFromOptions = function getTemplateReferenceFromOptions( grunt, task, templatename ) {
   const { templates } = module.exports.getOptions( task );
 
-  if ( ! Object.hasOwn( templates, templatename )) { return null; }
+  if ( ! Object.hasOwn( templates, templatename )) { return undefined; }
 
-  const template = templates[ templatename ] ?? null;
+  const template = templates[ templatename ] ?? undefined;
   return utils.isString( template ) ? grunt.file.readJSON( template ) : template;
 }

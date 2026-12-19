@@ -62,6 +62,13 @@ describe( "05.01.tasks.jsonfile.getTemplate.spec.js", () => {
         expect( result ).to.eql( content );
         expect( result ).not.to.be( content );
     });
+    it( "should return null if the file of a named template contains null (#114)", () => {
+        const paths = [ ];
+        const grunt = { file: { readJSON: ( path ) => { paths.push( path ); return null; }}};
+        const task  = { options: () => ({ templates: { empty: "null.json" }})};
+        expect( jsonfile.getTemplate( grunt, task, { template: "empty" })).to.be( null );
+        expect( paths ).to.eql([ "null.json" ]);
+    });
     it( "should read a file whose name Object.prototype defines (#101)", () => {
         const grunt = { file: { readJSON: ( path ) => ({ path })}};
         const task  = { options: () => ({ templates: { }})};
