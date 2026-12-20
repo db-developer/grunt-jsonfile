@@ -49,7 +49,7 @@ module.exports = function( grunt ) {
   // run rollup
   grunt.registerTask( strings.BUILDRO, [ strings.CALL_ROLLUP ]);
 
-  // run coverage (required by travis)
+  // run lint and all tests with coverage, without check_outdated
   grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
                                           strings.NYCMOCHA ]);
 
