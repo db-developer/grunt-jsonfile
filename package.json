@@ -1,6 +1,6 @@
 {
   "name": "grunt-jsonfile",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "create, modify and distribute jsonfiles.",
   "author": "Dirk Brenckmann <db.developer@gmx.de>",
   "license": "MIT",
