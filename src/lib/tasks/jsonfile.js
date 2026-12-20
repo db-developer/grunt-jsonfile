@@ -131,6 +131,7 @@ module.exports.setValues = function setValues( destination, source ) {
  *          to the same object reference.
  *        - Structurally equal but different object instances are
  *          treated as distinct values and will be appended.
+ *        - Appended values are cloned, after the comparison (#121).
  *
  *  4. In all other cases, the value from `source` replaces the value
  *     in `destination`. Replacement values are copied using
@@ -148,7 +149,8 @@ module.exports.setValues = function setValues( destination, source ) {
  *  - Nested objects are merged recursively.
  *  - Arrays are merged by appending missing values rather than by
  *    simple concatenation.
- *  - Replacement values are cloned using `structuredClone`.
+ *  - Replacement values and values appended to arrays are cloned using
+ *    `structuredClone`.
  *
  *  The merge implementation is designed to behave predictably for
  *  JSON-compatible data structures and has explicit handling for
@@ -183,7 +185,9 @@ module.exports.mergeValues = function mergeValues( destination, source ) {
          module.exports.mergeValues(dstVal, srcVal);
     }
     else if (Array.isArray(dstVal) && Array.isArray(srcVal)) {
-         destination[key] = [...dstVal, ...new Set(srcVal).difference(new Set(dstVal))];
+         // compare by reference first: clones never equal their originals
+         const missing = new Set(srcVal).difference(new Set(dstVal));
+         destination[key] = [...dstVal, ...structuredClone([...missing])];
     }
     else destination[key] = structuredClone(srcVal);
   });

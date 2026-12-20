@@ -84,3 +84,27 @@ module.exports.isString = function isString( value ) {
 module.exports.isNonEmptyString = function isNonEmptyString( value ) {
   return ( typeof value === "string" ) && ( value.length > 0 );
 }
+
+/**
+ *  Determines whether a given value is a primitive value that JSON knows.
+ *
+ *  @function module:grunt-jsonfile/utils.isJSONPrimitive
+ *  @param    {*} value - The value to test.
+ *  @returns  {boolean} Returns `true` if the value is `null`, a string
+ *                      primitive, a boolean or a finite number; otherwise `false`.
+ */
+module.exports.isJSONPrimitive = function isJSONPrimitive( value ) {
+  return ( value === null ) || ( typeof value === "string" ) || ( typeof value === "boolean" ) || Number.isFinite( value );
+}
+
+/**
+ *  Determines whether a given value is a `Date` with a valid time.
+ *
+ *  @function module:grunt-jsonfile/utils.isValidDate
+ *  @param    {*} value - The value to test.
+ *  @returns  {boolean} Returns `true` if the value is a `Date` and not an
+ *                      `Invalid Date`; otherwise `false`.
+ */
+module.exports.isValidDate = function isValidDate( value ) {
+  return ( value instanceof Date ) && Number.isFinite( value.getTime());
+}

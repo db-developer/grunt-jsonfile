@@ -17,6 +17,7 @@
     * [.getTemplateReferenceFromOptions()](api.md/options/index.md#module_grunt-jsonfile/options.getTemplateReferenceFromOptions)
 * [grunt-jsonfile/options/jsonfile](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile)
     * [.createOptionError(path, expected, value)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.createOptionError) ⇒ <code>TypeError</code>
+    * [.validateJSONValue(path, value)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.validateJSONValue) ⇒ <code>undefined</code>
     * [.getOptions(task)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getOptions) ⇒ <code>Object</code>
     * [.validateTemplate(path, template)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.validateTemplate) ⇒ <code>Object</code> \| <code>string</code> \| <code>undefined</code>
     * [.validateValues(path, values)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.validateValues) ⇒ <code>Object</code> \| <code>undefined</code>
@@ -35,5 +36,7 @@
     * [.isPlainObject(value)](api.md/utils.md#module_grunt-jsonfile/utils.isPlainObject) ⇒ <code>boolean</code>
     * [.isString(value)](api.md/utils.md#module_grunt-jsonfile/utils.isString) ⇒ <code>boolean</code>
     * [.isNonEmptyString(value)](api.md/utils.md#module_grunt-jsonfile/utils.isNonEmptyString) ⇒ <code>boolean</code>
+    * [.isJSONPrimitive(value)](api.md/utils.md#module_grunt-jsonfile/utils.isJSONPrimitive) ⇒ <code>boolean</code>
+    * [.isValidDate(value)](api.md/utils.md#module_grunt-jsonfile/utils.isValidDate) ⇒ <code>boolean</code>
 
 <!-- markdownlint-disable-file -->

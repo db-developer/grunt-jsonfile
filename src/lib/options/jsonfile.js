@@ -47,6 +47,40 @@ module.exports.createOptionError = function createOptionError( path, expected, v
 }
 
 /**
+ *  Validates a value that is written to a JSON file, with all values nested
+ *  in it (#121).
+ *
+ *  Valid are the values that JSON knows: strings, finite numbers, booleans,
+ *  `null`, plain objects and arrays. There are two additions:
+ *
+ *    - A valid `Date` is the only exception; it is written as an ISO 8601
+ *      string.
+ *    - `undefined` is accepted, because it removes values from a template.
+ *
+ *  Grunt copies the configuration before the task sees it. It turns e.g.
+ *  symbols and a `Map` into `{}`, and class instances into plain objects;
+ *  in a running task this function cannot recognize them.
+ *
+ *  @function module:grunt-jsonfile/options/jsonfile.validateJSONValue
+ *  @param    {string} path  - Name of the option for the error message; the
+ *                             place of a nested value is added (`set.a[0].b`).
+ *  @param    {*}      value - The value to validate.
+ *  @returns  {undefined}
+ *  @throws   {TypeError} If `value` or a nested value is not valid.
+ */
+module.exports.validateJSONValue = function validateJSONValue( path, value ) {
+  if ( Array.isArray( value )) {
+       value.forEach(( item, index ) => module.exports.validateJSONValue( `${ path }[${ index }]`, item ));
+  }
+  else if ( utils.isPlainObject( value )) {
+       Object.entries( value ).forEach(([ key, item ]) => module.exports.validateJSONValue( `${ path }.${ key }`, item ));
+  }
+  else if ( ! utils.isJSONPrimitive( value ) && ! utils.isValidDate( value ) && value !== undefined ) {
+       throw module.exports.createOptionError( path, "a JSON value or a valid Date", value );
+  }
+}
+
+/**
  *  Returns the validated options of the current `jsonfile` Grunt task
  *  invocation.
  *
@@ -100,12 +134,17 @@ module.exports.getOptions = function getOptions( task ) {
  *  @returns  {Object|string|undefined} The template; `undefined` if it is
  *                              `undefined` or `null` (not set).
  *  @throws   {TypeError} If `template` is neither `undefined`, `null`, a
- *                        non-empty string nor a plain object.
+ *                        non-empty string nor a plain object, or if the
+ *                        object contains an unsupported value (see
+ *                        {@link module:grunt-jsonfile/options/jsonfile.validateJSONValue}).
  */
 module.exports.validateTemplate = function validateTemplate( path, template ) {
   if ( template === undefined || template === null ) { return undefined; }
-  if ( utils.isNonEmptyString( template ) || utils.isPlainObject( template )) { return template; }
-  throw module.exports.createOptionError( path, "null, undefined, a non-empty string or a plain object", template );
+  if ( ! utils.isNonEmptyString( template ) && ! utils.isPlainObject( template )) {
+       throw module.exports.createOptionError( path, "null, undefined, a non-empty string or a plain object", template );
+  }
+  module.exports.validateJSONValue( path, template );
+  return template;
 }
 
 /**
@@ -120,12 +159,17 @@ module.exports.validateTemplate = function validateTemplate( path, template ) {
  *  @returns  {Object|undefined} The values; `undefined` if the step is skipped
  *                            (`undefined`, `null` or `false`).
  *  @throws   {TypeError} If `values` is neither `undefined`, `null`, `false`
- *                        nor a plain object.
+ *                        nor a plain object, or if the object contains an
+ *                        unsupported value (see
+ *                        {@link module:grunt-jsonfile/options/jsonfile.validateJSONValue}).
  */
 module.exports.validateValues = function validateValues( path, values ) {
   if ( values === undefined || values === null || values === false ) { return undefined; }
-  if ( utils.isPlainObject( values )) { return values; }
-  throw module.exports.createOptionError( path, "false, null, undefined or a plain object", values );
+  if ( ! utils.isPlainObject( values )) {
+       throw module.exports.createOptionError( path, "false, null, undefined or a plain object", values );
+  }
+  module.exports.validateJSONValue( path, values );
+  return values;
 }
 
 /**

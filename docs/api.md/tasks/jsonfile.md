@@ -117,6 +117,7 @@
 >          to the same object reference.
 >        - Structurally equal but different object instances are
 >          treated as distinct values and will be appended.
+>        - Appended values are cloned, after the comparison (#121).
 > 
 >  4. In all other cases, the value from `source` replaces the value
 >     in `destination`. Replacement values are copied using
@@ -134,7 +135,8 @@
 >  - Nested objects are merged recursively.
 >  - Arrays are merged by appending missing values rather than by
 >    simple concatenation.
->  - Replacement values are cloned using `structuredClone`.
+>  - Replacement values and values appended to arrays are cloned using
+>    `structuredClone`.
 > 
 >  The merge implementation is designed to behave predictably for
 >  JSON-compatible data structures and has explicit handling for

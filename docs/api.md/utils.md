@@ -9,6 +9,8 @@
     * [.isPlainObject(value)](#module_grunt-jsonfile/utils.isPlainObject) ⇒ <code>boolean</code>
     * [.isString(value)](#module_grunt-jsonfile/utils.isString) ⇒ <code>boolean</code>
     * [.isNonEmptyString(value)](#module_grunt-jsonfile/utils.isNonEmptyString) ⇒ <code>boolean</code>
+    * [.isJSONPrimitive(value)](#module_grunt-jsonfile/utils.isJSONPrimitive) ⇒ <code>boolean</code>
+    * [.isValidDate(value)](#module_grunt-jsonfile/utils.isValidDate) ⇒ <code>boolean</code>
 
 
 <br><a name="module_grunt-jsonfile/utils.isPlainObject"></a>
@@ -81,6 +83,32 @@ isPlainObject({})                  // true
 
 **Returns**: <code>boolean</code> - Returns `true` if the value is a string primitive
                      with at least one character; otherwise `false`.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| value | <code>\*</code> | The value to test. |
+
+
+<br><a name="module_grunt-jsonfile/utils.isJSONPrimitive"></a>
+
+### grunt-jsonfile/utils.isJSONPrimitive(value) ⇒ <code>boolean</code>
+> Determines whether a given value is a primitive value that JSON knows.
+
+**Returns**: <code>boolean</code> - Returns `true` if the value is `null`, a string
+                     primitive, a boolean or a finite number; otherwise `false`.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| value | <code>\*</code> | The value to test. |
+
+
+<br><a name="module_grunt-jsonfile/utils.isValidDate"></a>
+
+### grunt-jsonfile/utils.isValidDate(value) ⇒ <code>boolean</code>
+> Determines whether a given value is a `Date` with a valid time.
+
+**Returns**: <code>boolean</code> - Returns `true` if the value is a `Date` and not an
+                     `Invalid Date`; otherwise `false`.  
 
 | Param | Type | Description |
 | --- | --- | --- |

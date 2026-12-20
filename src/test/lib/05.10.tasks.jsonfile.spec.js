@@ -145,7 +145,12 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
       [ "set",            { },                           { template: "file.json", set:    1 }],
       [ "merge",          { },                           { template: "file.json", merge:  1 }],
       [ "update",         { },                           { template: "file.json", update: 1 }],
-      [ "dest",           { },                           { template: "file.json", dest: [ "a.json", 1 ]}]
+      [ "dest",           { },                           { template: "file.json", dest: [ "a.json", 1 ]}],
+      [ "templates.name.a", { templates: { name: { a: NaN }}}, { template: "file.json" }],
+      [ "template.a",     { },                           { template: { a: NaN }}],
+      [ "set.a",          { },                           { template: "file.json", set:    { a: NaN }}],
+      [ "merge.a[0]",     { },                           { template: "file.json", merge:  { a: [ NaN ]}}],
+      [ "update.a[0]",    { },                           { template: "file.json", update: { a: [ NaN ]}}]
     ].forEach(([ path, options, data ]) => {
       it( `should fail before it reads or writes a file if '${ path }' is invalid`, () => {
           const { calls, error } = run( options, data );
