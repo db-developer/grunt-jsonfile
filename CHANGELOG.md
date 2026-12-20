@@ -30,6 +30,13 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [4.0.0] - \<date\>
+
+### Changed
+
+- The README says which values templates, `set`, `merge` and `update` may
+  contain: the values that JSON knows and, as the only exception, `Date` (#131)
+
 ## [3.0.1] - 2026-12-20
 
 ### Fixed
