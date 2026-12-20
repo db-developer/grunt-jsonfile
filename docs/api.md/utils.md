@@ -7,7 +7,6 @@
 
 * [grunt-jsonfile/utils](#module_grunt-jsonfile/utils)
     * [.isPlainObject(value)](#module_grunt-jsonfile/utils.isPlainObject) ⇒ <code>boolean</code>
-    * [.isPrimitive(value)](#module_grunt-jsonfile/utils.isPrimitive) ⇒ <code>boolean</code>
     * [.isString(value)](#module_grunt-jsonfile/utils.isString) ⇒ <code>boolean</code>
     * [.isNonEmptyString(value)](#module_grunt-jsonfile/utils.isNonEmptyString) ⇒ <code>boolean</code>
 
@@ -38,33 +37,6 @@ isPlainObject({})                  // true
 
  
 ```
-
-<br><a name="module_grunt-jsonfile/utils.isPrimitive"></a>
-
-### grunt-jsonfile/utils.isPrimitive(value) ⇒ <code>boolean</code>
-> Determines whether a given value is a JavaScript primitive.
-> 
->  A value is considered primitive if it is `null` or if its
->  `typeof` is neither `"object"` nor `"function"`.
-> 
->  This includes:
->  - `string`
->  - `number`
->  - `boolean`
->  - `bigint`
->  - `symbol`
->  - `undefined`
->  - `null`
-> 
->  Note that boxed primitives (e.g. `new String("x")`) are
->  objects and therefore not considered primitive.
-
-**Returns**: <code>boolean</code> - Returns `true` if the value is primitive; otherwise `false`.  
-
-| Param | Type | Description |
-| --- | --- | --- |
-| value | <code>\*</code> | The value to test. |
-
 
 <br><a name="module_grunt-jsonfile/utils.isString"></a>
 

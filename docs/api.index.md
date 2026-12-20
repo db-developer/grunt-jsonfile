@@ -33,7 +33,6 @@
     * [.runTask(grunt, task)](api.md/tasks/jsonfile.md#module_grunt-jsonfile/tasks/jsonfile.runTask) ⇒ <code>undefined</code>
 * [grunt-jsonfile/utils](api.md/utils.md#module_grunt-jsonfile/utils)
     * [.isPlainObject(value)](api.md/utils.md#module_grunt-jsonfile/utils.isPlainObject) ⇒ <code>boolean</code>
-    * [.isPrimitive(value)](api.md/utils.md#module_grunt-jsonfile/utils.isPrimitive) ⇒ <code>boolean</code>
     * [.isString(value)](api.md/utils.md#module_grunt-jsonfile/utils.isString) ⇒ <code>boolean</code>
     * [.isNonEmptyString(value)](api.md/utils.md#module_grunt-jsonfile/utils.isNonEmptyString) ⇒ <code>boolean</code>
 

@@ -39,32 +39,6 @@ module.exports.isPlainObject = function isPlainObject( value ) {
 }
 
 /**
- *  Determines whether a given value is a JavaScript primitive.
- *
- *  A value is considered primitive if it is `null` or if its
- *  `typeof` is neither `"object"` nor `"function"`.
- *
- *  This includes:
- *  - `string`
- *  - `number`
- *  - `boolean`
- *  - `bigint`
- *  - `symbol`
- *  - `undefined`
- *  - `null`
- *
- *  Note that boxed primitives (e.g. `new String("x")`) are
- *  objects and therefore not considered primitive.
- *
- *  @function module:grunt-jsonfile/utils.isPrimitive
- *  @param {*} value - The value to test.
- *  @returns {boolean} Returns `true` if the value is primitive; otherwise `false`.
- */
-module.exports.isPrimitive = function isPrimitive( value ) {
-  return ( value === null ) || ( typeof value !== "object" && typeof value !== "function" );
-}
-
-/**
  *  Determines whether a given value represents a JavaScript string.
  *
  *  This function returns `true` for:
