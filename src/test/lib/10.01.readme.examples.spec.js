@@ -167,6 +167,26 @@ describe( "10.01.readme.examples.spec.js", () => {
     });
   });
 
+  describe( "Testing the examples of 'supported values' (#131)", () => {
+    it( "should write a date as ISO 8601 string and a converted URL as string", () => {
+        const homepage = new URL( "https://example.org/docs" );
+
+        const jsonfile = {
+          target1: {
+            dest: "build/file.json",
+            set: {
+              released: new Date( "2026-12-20" ),   // result: "2026-12-20T00:00:00.000Z"
+              homepage: homepage.href               // result: "https://example.org/docs"
+            }
+          }
+        };
+
+        expect( run( jsonfile, "target1" )).to.eql({ "build/file.json": json({
+          released: "2026-12-20T00:00:00.000Z", homepage: "https://example.org/docs"
+        })});
+    });
+  });
+
   describe( "Testing the examples of 'changing template values'", () => {
     [
       [ true,  "1.0.0" ],

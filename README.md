@@ -287,6 +287,43 @@ path.
 
 ------------------------------------------------------------------------
 
+### supported values
+
+`grunt-jsonfile` writes JSON. Templates that are objects, `set`, `merge` and
+`update` may contain the values that JSON knows, nested as deep as you like:
+
+| Value | Result |
+| --- | --- |
+| strings, finite numbers, booleans, `null` | written as they are |
+| plain objects, arrays | written with their values |
+| `Date` | written as an ISO 8601 string, the only exception to the rule |
+| property that is `undefined` | not written; `set`, `merge` and `update` remove it from the template |
+| any other value | not supported |
+
+Not supported are for example functions, symbols, `URL`, `Map`, instances of
+your own classes, `BigInt`, `NaN` and invalid dates. Convert such values in
+the `Gruntfile.js`:
+
+``` javascript
+const homepage = new URL( "https://example.org/docs" );
+
+const jsonfile = {
+  target1: {
+    dest: "build/file.json",
+    set: {
+      released: new Date( "2026-12-20" ),   // result: "2026-12-20T00:00:00.000Z"
+      homepage: homepage.href               // result: "https://example.org/docs"
+    }
+  }
+};
+```
+
+Do not rely on what happens to an unsupported value: some fail the task,
+others are written as `null` or `{}`. Grunt itself converts some of them
+before the task sees them, e.g. a `Map` to `{}`.
+
+------------------------------------------------------------------------
+
 ### changing template values
 
 A target changes its template with `set`, `merge` and `update`, in this
