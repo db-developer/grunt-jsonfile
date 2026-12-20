@@ -7,8 +7,6 @@
  *  ⚠ This module is NOT part of the public API surface.
  *  It may change at any time without semver guarantees.
  *
- *  External consumers MUST use `grunt-jsonfile/tasks` instead.
- *
  *  @module grunt-jsonfile/tasks/jsonfile
  *
  *//*

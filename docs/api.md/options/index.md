@@ -4,16 +4,7 @@
 ## grunt-jsonfile/options
 > lib/options/index.js: grunt-jsonfile/options
 > 
->  Public options API of the grunt-jsonfile package.
-> 
->  This module exposes the stable, documented interface for resolving
->  task options, EOF behavior, and JSON templates.
-> 
->  Consumers MUST depend on this module path instead of internal
->  implementation files.
-> 
->  The underlying implementation is intentionally encapsulated and
->  may change without notice.
+>  Interface of the options modules.
 
 
 * [grunt-jsonfile/options](#module_grunt-jsonfile/options)
@@ -26,32 +17,31 @@
 <br><a name="module_grunt-jsonfile/options.getOptions"></a>
 
 ### grunt-jsonfile/options.getOptions()
-> Public API function that returns the effective configuration object
->  for a `jsonfile` Grunt task invocation.
+> Returns the effective configuration object for a `jsonfile` Grunt task
+>  invocation.
 
 **See**: module:grunt-jsonfile/options/jsonfile.getOptions  
 
 <br><a name="module_grunt-jsonfile/options.getTargetConfig"></a>
 
 ### grunt-jsonfile/options.getTargetConfig()
-> Public API function that returns the validated configuration of the
->  current target of a `jsonfile` task execution.
+> Returns the validated configuration of the current target of a
+>  `jsonfile` task execution.
 
 **See**: module:grunt-jsonfile/options/jsonfile.getTargetConfig  
 
 <br><a name="module_grunt-jsonfile/options.getEOF"></a>
 
 ### grunt-jsonfile/options.getEOF()
-> Public API function that resolves the effective end-of-file (EOF)
->  sequence for a `jsonfile` task execution.
+> Resolves the effective end-of-file (EOF) sequence for a `jsonfile`
+>  task execution.
 
 **See**: module:grunt-jsonfile/options/jsonfile.getEOF  
 
 <br><a name="module_grunt-jsonfile/options.getTemplateReferenceFromOptions"></a>
 
 ### grunt-jsonfile/options.getTemplateReferenceFromOptions()
-> Public API function that resolves a named JSON template from the
->  task configuration.
+> Resolves a named JSON template from the task configuration.
 
 **See**: module:grunt-jsonfile/options/jsonfile.getTemplateReferenceFromOptions  
 
