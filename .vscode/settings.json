@@ -1,5 +1,4 @@
 {
-  "eslint.options": {
-    "eslint.lintTask.options": "-c D:/@db-developer/ecma/@db-developer-grunt-jsonfile/.config/vscode/.eslintrc --ignore-path D:/@db-developer/ecma/@db-developer-grunt-jsonfile/.config/vscode/.eslintignore ."
-  }
+  "eslint.workingDirectories": [ "." ],
+  "eslint.options": { "overrideConfigFile": ".config/eslint/eslint.config.js" }
 }
