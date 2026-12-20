@@ -1,8 +1,8 @@
 /**
  *	lib/index.js: grunt-jsonfile
  *
- *  Package interface of grunt-jsonfile<br />
- *  All static members of this module are available for 3rd party access.
+ *  Entry module of the bundle, loaded by `tasks/tasks.js`.
+ *  It is not part of the public interface.
  *
  *  @module grunt-jsonfile
  *

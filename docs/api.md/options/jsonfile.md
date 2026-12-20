@@ -9,8 +9,6 @@
 > 
 >  ⚠ This module is NOT part of the public API surface.
 >  It may change at any time without semver guarantees.
-> 
->  External consumers MUST use `grunt-jsonfile/options` instead.
 
 
 * [grunt-jsonfile/options/jsonfile](#module_grunt-jsonfile/options/jsonfile)

@@ -1,6 +1,8 @@
 /**
  *	lib/tasks/index.js: grunt-jsonfile/tasks
  *
+ *  Interface of the tasks modules.
+ *
  *  @module grunt-jsonfile/tasks
  *
  *//*
@@ -14,7 +16,7 @@
 const jsonfile = require( "./jsonfile" );
 
 /**
- *  Public API function that runs a grunt task.
+ *  Runs a grunt task.
  *
  *  @function module:grunt-jsonfile/tasks.runTask
  *  @see module:grunt-jsonfile/tasks/jsonfile.runTask
