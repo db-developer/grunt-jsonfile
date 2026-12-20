@@ -235,6 +235,29 @@ describe( "05.03.tasks.jsonfile.mergeValues.spec.js", () => {
         expect( target.a[0] !== target.a[1] ).to.be.ok();
     });
 
+    it( "should clone the values that it appends to an array (#121)", () => {
+        const appended    = { id: 1 };
+        const destination = { a: [ 0 ]};
+        const source      = { a: [ appended, appended ]};
+
+        jsonfile.mergeValues( destination, source );
+        appended.id = 99;
+
+        // compared by reference before cloning: the repeated object is appended once
+        expect( destination ).to.eql({ a: [ 0, { id: 1 }]});
+    });
+
+    [ () => {}, Symbol( "test" ), new URL( "https://example.org" )].forEach(( value ) => {
+      it( `should throw if it cannot clone a value that it appends to an array: ${ typeof value } (#121)`, () => {
+          const destination = { a: [ 0 ]};
+
+          expect(() => { jsonfile.mergeValues( destination, { a: [ value ]})}).to.throwException(( error ) => {
+            expect( error.name ).to.be( "DataCloneError" );
+          });
+          expect( destination ).to.eql({ a: [ 0 ]});
+      });
+    });
+
     it( "should throw if structuredClone encounters non-clonable value (e.g., function)", () => {
         const target    = {};
         const container = { a: () => {} };

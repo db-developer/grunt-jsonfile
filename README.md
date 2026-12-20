@@ -298,7 +298,7 @@ path.
 | plain objects, arrays | written with their values |
 | `Date` | written as an ISO 8601 string, the only exception to the rule |
 | property that is `undefined` | not written; `set`, `merge` and `update` remove it from the template |
-| any other value | not supported |
+| any other value | not supported, the task fails if it recognizes the value |
 
 Not supported are for example functions, symbols, `URL`, `Map`, instances of
 your own classes, `BigInt`, `NaN` and invalid dates. Convert such values in
@@ -318,9 +318,14 @@ const jsonfile = {
 };
 ```
 
-Do not rely on what happens to an unsupported value: some fail the task,
-others are written as `null` or `{}`. Grunt itself converts some of them
-before the task sees them, e.g. a `Map` to `{}`.
+The task checks the values before it reads or writes a file. An error names
+the place of the value, for example `Invalid option 'set.files[2]': expected
+a JSON value or a valid Date, got NaN`.
+
+The task cannot recognize every unsupported value, because Grunt copies the
+configuration first: it turns symbols, `BigInt` and a `Map` into `{}`, and
+instances of your own classes into plain objects. A `URL` becomes an object
+with functions, so the error names one of them, e.g. `set.homepage.toString`.
 
 ------------------------------------------------------------------------
 

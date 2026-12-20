@@ -36,6 +36,18 @@ This file records every change that affects users of the package, including chan
 
 - The README says which values templates, `set`, `merge` and `update` may
   contain: the values that JSON knows and, as the only exception, `Date` (#131)
+- **Breaking:** the task fails for values that JSON does not know, before it
+  reads or writes a file, with an error that names the place of the value.
+  Convert such values in the `Gruntfile.js`. These values were accepted
+  before (#121):
+  - `NaN`, `Infinity` and invalid dates were written as `null`
+  - regular expressions were written as `{}`, a `Buffer` as an object with its
+    bytes, and `String` objects as strings
+  - functions in an array that `merge` appends to were written as `null`.
+    Elsewhere functions already failed the task, with an error that did not
+    name the place
+  - unsupported values in named templates went unnoticed if no target used
+    them
 
 ## [3.0.1] - 2026-12-20
 

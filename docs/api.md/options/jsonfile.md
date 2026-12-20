@@ -13,6 +13,7 @@
 
 * [grunt-jsonfile/options/jsonfile](#module_grunt-jsonfile/options/jsonfile)
     * [.createOptionError(path, expected, value)](#module_grunt-jsonfile/options/jsonfile.createOptionError) ⇒ <code>TypeError</code>
+    * [.validateJSONValue(path, value)](#module_grunt-jsonfile/options/jsonfile.validateJSONValue) ⇒ <code>undefined</code>
     * [.getOptions(task)](#module_grunt-jsonfile/options/jsonfile.getOptions) ⇒ <code>Object</code>
     * [.validateTemplate(path, template)](#module_grunt-jsonfile/options/jsonfile.validateTemplate) ⇒ <code>Object</code> \| <code>string</code> \| <code>undefined</code>
     * [.validateValues(path, values)](#module_grunt-jsonfile/options/jsonfile.validateValues) ⇒ <code>Object</code> \| <code>undefined</code>
@@ -33,6 +34,34 @@
 | path | <code>string</code> | Name of the option, with dots for properties (`templates.name`). |
 | expected | <code>string</code> | Description of the valid values. |
 | value | <code>\*</code> | The invalid value. |
+
+
+<br><a name="module_grunt-jsonfile/options/jsonfile.validateJSONValue"></a>
+
+### grunt-jsonfile/options/jsonfile.validateJSONValue(path, value) ⇒ <code>undefined</code>
+> Validates a value that is written to a JSON file, with all values nested
+>  in it (#121).
+> 
+>  Valid are the values that JSON knows: strings, finite numbers, booleans,
+>  `null`, plain objects and arrays. There are two additions:
+> 
+>    - A valid `Date` is the only exception; it is written as an ISO 8601
+>      string.
+>    - `undefined` is accepted, because it removes values from a template.
+> 
+>  Grunt copies the configuration before the task sees it. It turns e.g.
+>  symbols and a `Map` into `{}`, and class instances into plain objects;
+>  in a running task this function cannot recognize them.
+
+**Throws**:
+
+- <code>TypeError</code> If `value` or a nested value is not valid.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| path | <code>string</code> | Name of the option for the error message; the                             place of a nested value is added (`set.a[0].b`). |
+| value | <code>\*</code> | The value to validate. |
 
 
 <br><a name="module_grunt-jsonfile/options/jsonfile.getOptions"></a>
@@ -79,7 +108,9 @@
 **Throws**:
 
 - <code>TypeError</code> If `template` is neither `undefined`, `null`, a
-                       non-empty string nor a plain object.
+                       non-empty string nor a plain object, or if the
+                       object contains an unsupported value (see
+                       [validateJSONValue](#module_grunt-jsonfile/options/jsonfile.validateJSONValue)).
 
 
 | Param | Type | Description |
@@ -101,7 +132,9 @@
 **Throws**:
 
 - <code>TypeError</code> If `values` is neither `undefined`, `null`, `false`
-                       nor a plain object.
+                       nor a plain object, or if the object contains an
+                       unsupported value (see
+                       [validateJSONValue](#module_grunt-jsonfile/options/jsonfile.validateJSONValue)).
 
 
 | Param | Type | Description |
