@@ -16,8 +16,9 @@ Runs the task `jsonfile` in the project that uses the plugin. The task
 reads templates and writes files with the file API of Grunt.
 
 Grunt is also the task runner of this repository. It runs linting, tests,
-coverage, build and packaging. The tasks and their order are described in
-[Grunt tasks](grunt.md).
+coverage, build and packaging. This entry includes the Grunt plugins in the
+`devDependencies` of `package.json`. The tasks and their order are
+described in [Grunt tasks](grunt.md).
 
 ## Build and test
 
