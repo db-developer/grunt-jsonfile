@@ -358,7 +358,12 @@ const jsonfile = {
 The task checks all options and the target before it reads or writes a
 file. An error names the option and the value, for example
 `Invalid option 'set': expected false, null, undefined or a plain object,
-got 1`. Unknown options and target properties are ignored.
+got 1`. Unknown options and target properties are ignored. To find a typo,
+run the task with `--verbose`: Grunt shows the options, and the task names
+the target properties it does not know, for example
+`Target 'target1': unknown properties are ignored: temlpate`. The file
+properties of Grunt, such as `src` and `files`, are among them: the task
+does not use them.
 
 `set`, `merge` and `update` need a template that is an object. If a template
 file contains another JSON value, e.g. an array or `null`, the task fails as

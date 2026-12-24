@@ -34,5 +34,10 @@ describe( "04.00.options.index.spec.js", () => {
         expect( jsonfile.getTemplateReferenceFromOptions ).not.to.be( null       );
         expect( jsonfile.getTemplateReferenceFromOptions ).to.be.a(   "function" );
     });
+    it( "Function 'getUnknownTargetKeys' should exist", () => {
+        expect( jsonfile.getUnknownTargetKeys ).not.to.be( undefined  );
+        expect( jsonfile.getUnknownTargetKeys ).not.to.be( null       );
+        expect( jsonfile.getUnknownTargetKeys ).to.be.a(   "function" );
+    });
   });
 });

@@ -229,7 +229,8 @@
 > 
 >  1. Validate the configuration of the target (see `getTargetConfig`) and
 >     the task options (see `getOptions`), before any file is read or
->     written.
+>     written. With `--verbose`, name the properties of the target that
+>     the task does not know (see `getUnknownTargetKeys`, #137).
 >  2. Resolve the JSON template of the target (see `getTemplate`). A file
 >     may contain any JSON value, but the steps `set`, `merge` and `update`
 >     need a plain object.
