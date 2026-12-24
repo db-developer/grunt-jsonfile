@@ -238,7 +238,9 @@
 >     `updateValues`).
 >  4. Write the result, indented with 2 spaces and followed by the EOF of
 >     the task options (see `getEOF`), to every path in `dest` (a single
->     path or an array of paths; default: `<target>.json`).
+>     path or an array of paths; default: `<target>.json`). Every line
+>     break is the line ending of the platform (`grunt.util.normalizelf`,
+>     #136).
 
 **Throws**:
 

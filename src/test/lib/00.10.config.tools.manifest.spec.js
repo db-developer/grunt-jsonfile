@@ -10,12 +10,14 @@ describe( "00.10.config.tools.manifest.spec.js", () => {
 
   /**
    *  Returns a hand-written stub of the grunt file API.
-   *  'readJSON' returns 'json'; 'write' records its calls.
+   *  'readJSON' returns 'json'; 'write' records its calls; 'normalizelf'
+   *  converts every line ending to os.EOL, as grunt does (#136).
    */
   function gruntStub( json ) {
     const calls = [];
     return {
       calls,
+      util: { normalizelf: ( text ) => text.replace( /\r\n|\n/g, os.EOL ) },
       file: {
         readJSON: ( file          ) => { calls.push({ readJSON: file }); return json; },
         write:    ( file, content ) => { calls.push({ write: file, content }); }
@@ -114,7 +116,7 @@ describe( "00.10.config.tools.manifest.spec.js", () => {
         manifest.writeManifest( grunt, src, dest );
         expect( grunt.calls ).to.eql([
           { readJSON: src },
-          { write: dest, content: `{\n  "name": "pkg",\n  "version": "1.2.3"\n}${ os.EOL }` }
+          { write: dest, content: `{${ os.EOL }  "name": "pkg",${ os.EOL }  "version": "1.2.3"${ os.EOL }}${ os.EOL }` }
         ]);
     });
   });

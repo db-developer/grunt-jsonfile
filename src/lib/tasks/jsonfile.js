@@ -314,7 +314,9 @@ module.exports.updateValues = function updateValues( destination, source ) {
  *     `updateValues`).
  *  4. Write the result, indented with 2 spaces and followed by the EOF of
  *     the task options (see `getEOF`), to every path in `dest` (a single
- *     path or an array of paths; default: `<target>.json`).
+ *     path or an array of paths; default: `<target>.json`). Every line
+ *     break is the line ending of the platform (`grunt.util.normalizelf`,
+ *     #136).
  *
  *  @function module:grunt-jsonfile/tasks/jsonfile.runTask
  *  @param   {grunt}      grunt - The Grunt runtime instance.
@@ -340,6 +342,6 @@ module.exports.runTask = function runTask( grunt, task ) {
   if ( targetconfig.update ) { module.exports.updateValues( jsontemplate, targetconfig.update ); }
 
   targetconfig.dest.forEach(( destfile ) => {
-    grunt.file.write( destfile, JSON.stringify( jsontemplate, null, 2 ) + eof );
+    grunt.file.write( destfile, grunt.util.normalizelf( JSON.stringify( jsontemplate, null, 2 ) + eof ));
   });
 }

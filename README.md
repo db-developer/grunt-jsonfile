@@ -123,7 +123,9 @@ other Grunt tasks.
 ### defining an EOF
 
 If `options.EOF` is `true`, generated JSON files will end with an
-operating‑system‑specific end‑of‑line character.
+operating‑system‑specific end‑of‑line character. Every line break of a
+generated file uses the same end of line (CRLF on Windows, LF elsewhere),
+with or without `options.EOF`.
 
 ``` javascript
 const jsonfile = {

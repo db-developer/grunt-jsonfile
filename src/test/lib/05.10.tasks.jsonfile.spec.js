@@ -13,6 +13,12 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
 
   const jsonfile = require( "../../lib/tasks/jsonfile" );
 
+  // the text of a file: every line break is the line ending of the platform (#136)
+  const lines = ( text ) => text.replace( /\n/g, os.EOL );
+
+  // hand-written stub of grunt.util.normalizelf: converts every line ending to os.EOL
+  const util  = { normalizelf: ( text ) => text.replace( /\r\n|\n/g, os.EOL ) };
+
   describe( "Testing exports of module 'lib/tasks/jsonfile'", () => {
     it( "Function 'runTask' should exist", () => {
         expect( jsonfile.runTask ).not.to.be( undefined  );
@@ -31,7 +37,7 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
     // the files in 'dest' must have the content, followed by the EOF of the task options
     function expectFiles( content ) {
       [ env.task.data.dest ].flat().forEach(( path ) => {
-        expect( env.grunt.file.read( path )).to.be( JSON.stringify( content, null, 2 ) + os.EOL );
+        expect( env.grunt.file.read( path )).to.be( lines( JSON.stringify( content, null, 2 )) + os.EOL );
       });
     }
 
@@ -93,6 +99,34 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
         expectFiles({ fun: "value" });
     });
   });
+  describe( "Testing function 'runTask' with the line endings of the written file (#136)", () => {
+    const dest     = "./src/test/tmp/lineendings.json";
+    const template = { a: 1, b: [ 1, 2 ], c: { d: "line1\nline2" }};
+
+    // runs the task with the real grunt and returns the text of the written file
+    function write( EOF ) {
+      if ( env.grunt.file.exists( dest )) { env.grunt.file.delete( dest ); }
+      jsonfile.runTask( env.grunt, { options: () => ({ EOF }), target: "target", data: { template, dest }});
+      return env.grunt.file.read( dest );
+    }
+
+    [
+      [ false, ""     ],
+      [ true,  os.EOL ]
+    ].forEach(([ EOF, eof ]) => {
+      it( `should end every line with the line ending of the platform if EOF is ${ EOF }`, () => {
+          const text = write( EOF );
+          expect( text ).to.be( lines( JSON.stringify( template, null, 2 )) + eof );
+          // no line ending of another platform is left between the line endings of this platform
+          text.split( os.EOL ).forEach(( line ) => { expect( line ).not.to.match( /[\r\n]/ ); });
+      });
+    });
+    it( "should keep a line break in a string value escaped", () => {
+        const text = write( false );
+        expect( text ).to.contain( '"d": "line1\\nline2"' );
+        expect( JSON.parse( text )).to.eql( template );
+    });
+  });
   describe( "Testing function 'runTask' with a file path in 'template' and no named templates (#102)", () => {
     const dest = "./src/test/tmp/templatefile.json";
 
@@ -126,7 +160,7 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
     // runs the task with a stub of grunt.file and returns the calls of it
     function run( options, data ) {
       const calls = [ ];
-      const grunt = { file: {
+      const grunt = { util, file: {
         readJSON: ( path          ) => { calls.push([ "read",  path          ]); return { file: path }; },
         write:    ( path, content ) => { calls.push([ "write", path, content ]); }
       }};
@@ -165,7 +199,7 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
     it( "should skip 'set', 'merge' and 'update' if they are false", () => {
         const { calls, error } = run({ }, { template: { a: 1 }, set: false, merge: false, update: false, dest: "a.json" });
         expect( error ).to.be( undefined );
-        expect( calls ).to.eql([[ "write", "a.json", '{\n  "a": 1\n}' ]]);
+        expect( calls ).to.eql([[ "write", "a.json", lines( '{\n  "a": 1\n}' )]]);
     });
     it( "should apply 'set', 'merge' and 'update' in this order", () => {
         const { calls } = run({ }, { template: { a: 0 }, set: { a: 1, b: 1, c: 1 }, merge: { b: 2, c: 2 }, update: { c: 3 }, dest: "a.json" });
@@ -176,7 +210,7 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
     // runs the task with a file that has the given content and returns what it wrote
     function run( content, data ) {
       const written = [ ];
-      const grunt   = { file: {
+      const grunt   = { util, file: {
         readJSON: ( path ) => { expect( path ).to.be( "file.json" ); return content; },
         write:    ( path, text ) => { written.push( text ); }
       }};
@@ -198,7 +232,7 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
         it( `should write ${ shown } from template '${ template }' if no step is set`, () => {
             const { written, error } = run( content, { template });
             expect( error ).to.be( undefined );
-            expect( written ).to.eql([ JSON.stringify( content, null, 2 )]);
+            expect( written ).to.eql([ lines( JSON.stringify( content, null, 2 ))]);
         });
         [ "set", "merge", "update" ].forEach(( step ) => {
           it( `should fail and write nothing if '${ step }' meets ${ shown } from template '${ template }'`, () => {
