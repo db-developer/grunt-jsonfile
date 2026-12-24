@@ -48,6 +48,9 @@ This file records every change that affects users of the package, including chan
     name the place
   - unsupported values in named templates went unnoticed if no target used
     them
+- **Breaking:** every line break of a written file uses the line ending of
+  the platform. On Windows, the lines ended with LF and only the end of line
+  added by `EOF: true` with CRLF (#136)
 
 ## [3.0.1] - 2026-12-20
 

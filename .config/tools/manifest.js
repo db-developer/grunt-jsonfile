@@ -36,9 +36,10 @@ module.exports.toManifest = function toManifest( pkg ) {
 
 /**
  *  Reads the package.json `src` and writes its manifest (see `toManifest`)
- *  to `dest`, indented with 2 spaces and terminated with `os.EOL`.
+ *  to `dest`, indented with 2 spaces and terminated with `os.EOL`. Every
+ *  line break is the line ending of the platform (`grunt.util.normalizelf`).
  *
- *  @param {grunt}  grunt - The Grunt runtime instance (file API).
+ *  @param {grunt}  grunt - The Grunt runtime instance (file and util API).
  *  @param {string} src   - Path of the root package.json.
  *  @param {string} dest  - Path of the manifest to write.
  *  @throws {TypeError} If a parameter is `undefined` or `null`.
@@ -50,5 +51,5 @@ module.exports.writeManifest = function writeManifest( grunt, src, dest ) {
     }
   });
   const manifest = module.exports.toManifest( grunt.file.readJSON( src ));
-  grunt.file.write( dest, JSON.stringify( manifest, null, 2 ) + os.EOL );
+  grunt.file.write( dest, grunt.util.normalizelf( JSON.stringify( manifest, null, 2 ) + os.EOL ));
 }

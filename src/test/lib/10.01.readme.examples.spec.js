@@ -17,11 +17,14 @@ describe( "10.01.readme.examples.spec.js", () => {
   // content of the file that the examples name as their template
   const TEMPLATE = { name: "from file", version: "0.0.0" };
 
+  // hand-written stub of grunt.util.normalizelf: converts every line ending to os.EOL (#136)
+  const util     = { normalizelf: ( text ) => text.replace( /\r\n|\n/g, os.EOL ) };
+
   // runs a target of the example; the stub of grunt.file returns the template
   // file and collects the files written, by path
   function run( jsonfile, target ) {
     const written = { };
-    const grunt   = { file: {
+    const grunt   = { util, file: {
       readJSON: ( path ) => {
         expect( path ).to.be( "config/template.json" );
         return structuredClone( TEMPLATE );
@@ -32,8 +35,8 @@ describe( "10.01.readme.examples.spec.js", () => {
     return written;
   }
 
-  // the text of a file that contains the value
-  const json = ( value ) => JSON.stringify( value, null, 2 );
+  // the text of a file that contains the value; every line ends with the line ending of the platform (#136)
+  const json = ( value ) => JSON.stringify( value, null, 2 ).replace( /\n/g, os.EOL );
 
   describe( "Testing the examples of 'defining an EOF'", () => {
     it( "should append the end of line if 'EOF' is true", () => {
