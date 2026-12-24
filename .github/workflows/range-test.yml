@@ -62,8 +62,10 @@ jobs:
           npm rebuild grunt-cli
           npx grunt --version | grep -F "grunt v$GRUNT_VERSION"
 
+      # The steps of "grunt test" after check_outdated: the lowest Grunt
+      # version installed above is outdated on purpose.
       - name: Run tests including coverage (ESLint, mocha)
-        run: npx grunt coverage
+        run: npx grunt eslint clean mkdir copy:test nyc_mocha
 
       - name: Build and pack
         run: |
