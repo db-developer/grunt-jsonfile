@@ -3,7 +3,7 @@
 # package.json does not match the release tag, or when this version is
 # already on npm. It then runs the tests (including check_outdated, ESLint
 # and the 100 % coverage thresholds) and the build, packs build/ into dist/
-# and publishes exactly this package to npm with npm trusted publishing.
+# and publishes exactly this package to npm.
 
 name: Release
 
