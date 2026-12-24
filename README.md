@@ -52,7 +52,7 @@ Main capabilities:
 - Developers
   - [Testing grunt-jsonfile](docs/grunt.md#testing)
   - [Code coverage of tests for
-    grunt-jsonfile](docs/grunt.md#code-coverage)
+    grunt-jsonfile](docs/grunt.md#one-test-run-with-lint-and-coverage)
   - [Build grunt-jsonfile from scratch](docs/grunt.md#the-build-bundles-the-entry-module-with-rollup)
   - [NPM integration of
     grunt-jsonfile](docs/grunt.md#tasks)
