@@ -300,6 +300,8 @@ path.
 | plain objects, arrays | written with their values |
 | `Date` | written as an ISO 8601 string, the only exception to the rule |
 | property that is `undefined` | not written; `set`, `merge` and `update` remove it from the template |
+| element of an array that is `undefined` | written as `null` |
+| `null` in `merge` and `update` | keeps the value of the template, see [changing template values](#changing-template-values) |
 | any other value | not supported, the task fails if it recognizes the value |
 
 Not supported are for example functions, symbols, `URL`, `Map`, instances of
@@ -370,6 +372,20 @@ file contains another JSON value, e.g. an array or `null`, the task fails as
 soon as one of them is set, and writes nothing. Without them, the value is
 written as it is.
 
+The keys of an object and the indexes of an array follow the same rules.
+In `merge` and `update`, a key of the operand means:
+
+| Key of `merge` or `update` | Result in the template |
+| --- | --- |
+| a value | replaces the value; if both values are objects or both are arrays, the rules apply one level deeper |
+| `null` | the value stays |
+| `undefined` | the key is removed; in an array the following elements do not move up |
+| not present, or a hole of an array | the value stays |
+
+`update` changes only keys that the template has, `merge` also adds the
+others. `set` replaces values as a whole. JSON has no holes: a removed
+position of an array is written as `null`.
+
 ------------------------------------------------------------------------
 
 ### setting template values
@@ -379,7 +395,9 @@ written as it is.
 Behavior:
 
 - Creates the property if it does not exist
-- Overwrites the value if it exists
+- Overwrites the value if it exists, as a whole: objects and arrays are
+  replaced, not merged
+- Sets `null` as a value and removes properties that are `undefined`
 
 ``` javascript
 const BUILD = "...some path";
@@ -409,14 +427,16 @@ const jsonfile = {
 
 ### merging template values
 
-`merge` recursively merges values into the template.
+`merge` recursively merges values into the template, following the rules
+in [changing template values](#changing-template-values).
 
 Behavior:
 
 - Adds properties that do not yet exist
 - Updates values of existing properties
+- Keeps values if the merged value is `null`
 - Removes properties if the merged value is `undefined`
-- Recursively traverses nested objects
+- Recursively traverses nested objects and arrays
 
 ``` javascript
 const BUILD = "...some path";
@@ -441,27 +461,23 @@ const jsonfile = {
 ```
 
 If the template and `merge` both have an array for a property, `merge`
-appends the values that the array of the template does not contain:
-
-- The elements of the template stay unchanged and in their order, including
-  duplicates
-- A value that the array of `merge` repeats is appended only once
-- Objects and arrays are compared by reference, not by content: an object
-  that equals an object of the template is appended as well
+changes it by index: a value replaces the element at the same index, `null`
+keeps it, and indexes beyond the end are added. To add an element, keep the
+existing ones with `null`:
 
 ``` javascript
 const jsonfile = {
   target1: {
     template: {
-      numbers: [ 1, 1, 2 ],
-      objects: [{ id: 1 }]
+      keywords: [ "grunt", "json" ],
+      objects:  [{ id: 1, name: "a" }]
     },
 
     dest: "build/file.json",
 
     merge: {
-      numbers: [ 2, 3, 3 ],   // result: [ 1, 1, 2, 3 ]
-      objects: [{ id: 1 }]    // result: [{ id: 1 }, { id: 1 }]
+      keywords: [ null, null, "build" ],  // result: [ "grunt", "json", "build" ]
+      objects:  [{ name: "b" }]           // result: [{ id: 1, name: "b" }]
     }
   }
 };
@@ -471,16 +487,18 @@ const jsonfile = {
 
 ### updating template values
 
-`update` works like `merge`, but replaces arrays element by element
-instead of appending missing values.
+`update` works like `merge`, but changes only what the template already
+has: properties and indexes that the template does not have are ignored.
 
 Behavior:
 
-- Updates properties that exist and adds properties that do not exist
+- Updates properties that exist and ignores properties that do not exist
+- Keeps values if the updated value is `null`
 - Removes properties if the updated value is `undefined`
-- Recursively traverses nested objects
+- Recursively traverses nested objects and arrays
 - Updates arrays by index: a value replaces the element at the same index,
-  `undefined` removes it, and indexes beyond the end are appended
+  `null` keeps it, `undefined` removes it without moving the following
+  elements, and indexes beyond the end are ignored
 
 ``` javascript
 const BUILD = "...some path";
@@ -498,7 +516,28 @@ const jsonfile = {
 
     update: {
       pname1: "fun",
-      xproperty: "added"
+      xproperty: "ignored"
+    }
+  }
+};
+```
+
+With arrays and `null`:
+
+``` javascript
+const jsonfile = {
+  target1: {
+    template: {
+      version:  "1.0.0",
+      keywords: [ "grunt", "json", "old" ]
+    },
+
+    dest: "build/file.json",
+
+    update: {
+      version:  null,                        // keeps "1.0.0"
+      keywords: [ null, "build", undefined ], // result: [ "grunt", "build", null ]
+      private:  true                         // ignored, the template has no 'private'
     }
   }
 };

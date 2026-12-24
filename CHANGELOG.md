@@ -51,6 +51,23 @@ This file records every change that affects users of the package, including chan
 - **Breaking:** every line break of a written file uses the line ending of
   the platform. On Windows, the lines ended with LF and only the end of line
   added by `EOF: true` with CRLF (#136)
+- **Breaking:** `set`, `merge` and `update` follow one rule for the keys of
+  objects and the indexes of arrays; the README describes it in "changing
+  template values" (#134):
+  - `update` changes only what the template has and ignores other
+    properties and indexes, as up to 1.2.1. Since 1.3.0 it added them
+  - `merge` changes arrays by index. Before, it appended the values that
+    the array of the template did not contain
+  - `null` in `merge` and `update` keeps the value of the template. Before,
+    `null` was written
+  - `undefined` in an array of `update` removes the element without moving
+    the following elements; the position is written as `null`. Before, the
+    following elements moved up, and `update` also removed elements of the
+    template that were `undefined`
+  - `merge` and `update` apply the rules to objects and arrays in arrays.
+    Before, `update` replaced them
+  - `set` removes a property that is `undefined`, so that `merge` and
+    `update` no longer see it
 - With `--verbose`, the task names the properties of a target that it does
   not know, e.g. a typo such as `temlpate`, and also `src` and `files`, which
   it does not use (#137)

@@ -93,10 +93,11 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
         env.task.data.update = { fun: "value" };
         env.task.data.dest   = [ "./src/test/tmp/target2.json", "./src/test/tmp/target3.json" ];
         deleteFiles();
-        expect(() => { 
+        expect(() => {
           jsonfile.runTask( env.grunt, env.task );
         }).not.to.throwException(/* ( error ) => { console.log( error )} */);
-        expectFiles({ fun: "value" });
+        // update changes only what the template has; the template of the target is empty (#134)
+        expectFiles({ });
     });
   });
   describe( "Testing function 'runTask' with the line endings of the written file (#136)", () => {
@@ -248,6 +249,34 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
     it( "should name the first step if several steps are set", () => {
         const { error } = run([ ], { template: "named", merge: { a: 1 }, update: { a: 1 }});
         expect( error.message ).to.contain( "'merge' needs a plain object" );
+    });
+  });
+  describe( "Testing function 'runTask' with the rules of 'set', 'merge' and 'update' (#134)", () => {
+    const dest = "./src/test/tmp/rules.json";
+
+    // runs the target with the real grunt: grunt.config.process copies the target as Grunt does for task.data
+    function write( data ) {
+      if ( env.grunt.file.exists( dest )) { env.grunt.file.delete( dest ); }
+      jsonfile.runTask( env.grunt, { options: () => ({ }), target: "target", data: env.grunt.config.process({ ...data, dest })});
+      return JSON.parse( env.grunt.file.read( dest ));
+    }
+
+    const template = { a: [ 1, 2, 3 ], o: { x: 1, y: 2 }};
+
+    it( "should keep for null, remove for undefined and write a removed position as null with 'update'", () => {
+        expect( write({ template, update: { a: [ 5, undefined, null ], o: { x: null, y: undefined, z: 3 }, b: 1 }}))
+          .to.eql({ a: [ 5, null, 3 ], o: { x: 1 }});
+    });
+    it( "should keep the element at a hole of the source array", () => {
+        const holes = Object.assign( new Array( 2 ), { 1: 9 }); // array literals with holes are refused by the linter
+        expect( write({ template, update: { a: holes }})).to.eql({ a: [ 1, 9, 3 ], o: { x: 1, y: 2 }});
+    });
+    it( "should add elements and keys with 'merge'", () => {
+        expect( write({ template, merge: { a: [ null, null, null, 4 ], o: { z: 3 }, b: 1 }}))
+          .to.eql({ a: [ 1, 2, 3, 4 ], o: { x: 1, y: 2, z: 3 }, b: 1 });
+    });
+    it( "should write an array of 'set' as it is, with undefined as null", () => {
+        expect( write({ template, set: { a: [ undefined, 3 ]}})).to.eql({ a: [ null, 3 ], o: { x: 1, y: 2 }});
     });
   });
   describe( "Testing function 'runTask' with unknown target properties (#137)", () => {
