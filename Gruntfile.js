@@ -49,10 +49,6 @@ module.exports = function( grunt ) {
   // run rollup
   grunt.registerTask( strings.BUILDRO, [ strings.CALL_ROLLUP ]);
 
-  // run lint and all tests with coverage, without check_outdated
-  grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
-                                          strings.NYCMOCHA ]);
-
   // run default
   grunt.registerTask( strings.DEFAULT, [ strings.ALL ]);
 
