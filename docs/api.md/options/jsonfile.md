@@ -18,6 +18,7 @@
     * [.validateTemplate(path, template)](#module_grunt-jsonfile/options/jsonfile.validateTemplate) ⇒ <code>Object</code> \| <code>string</code> \| <code>undefined</code>
     * [.validateValues(path, values)](#module_grunt-jsonfile/options/jsonfile.validateValues) ⇒ <code>Object</code> \| <code>undefined</code>
     * [.getTargetConfig(task)](#module_grunt-jsonfile/options/jsonfile.getTargetConfig) ⇒ <code>Object</code>
+    * [.getUnknownTargetKeys(data)](#module_grunt-jsonfile/options/jsonfile.getUnknownTargetKeys) ⇒ <code>Array.&lt;string&gt;</code>
     * [.getEOF(task)](#module_grunt-jsonfile/options/jsonfile.getEOF) ⇒ <code>string</code>
     * [.getTemplateReferenceFromOptions(grunt, task, templatename)](#module_grunt-jsonfile/options/jsonfile.getTemplateReferenceFromOptions) ⇒ <code>\*</code>
 
@@ -154,7 +155,8 @@
 >      not set, `null` or `false`.
 >    - `dest`: always an array of paths. Not set, `undefined` or `null`:
 >      `<target>.json`.
->    - Unknown keys are ignored and not part of the result.
+>    - Unknown keys are ignored and not part of the result (see
+>      [getUnknownTargetKeys](#module_grunt-jsonfile/options/jsonfile.getUnknownTargetKeys)).
 > 
 >  A new object is returned on every call; the input is not changed.
 >  `template`, `set`, `merge` and `update` are the objects of the target,
@@ -171,6 +173,25 @@
 | Param | Type | Description |
 | --- | --- | --- |
 | task | <code>grunt.task</code> | The Grunt task context providing `task.data` and `task.target`. |
+
+
+<br><a name="module_grunt-jsonfile/options/jsonfile.getUnknownTargetKeys"></a>
+
+### grunt-jsonfile/options/jsonfile.getUnknownTargetKeys(data) ⇒ <code>Array.&lt;string&gt;</code>
+> Returns the names of the properties of a target that the task does not
+>  know (#137).
+> 
+>  Known are `template`, `set`, `merge`, `update`, `dest` and `options`.
+>  The file properties that Grunt reads (`files`, `src`, `expand`, ...) are
+>  unknown: the task does not use them, so they have no effect.
+
+**Returns**: <code>Array.&lt;string&gt;</code> - The unknown keys, in the order of the target;
+                           an empty array if `data` is not a plain object
+                           (see [getTargetConfig](#module_grunt-jsonfile/options/jsonfile.getTargetConfig)).  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| data | <code>\*</code> | The configuration of the target (`task.data`). |
 
 
 <br><a name="module_grunt-jsonfile/options/jsonfile.getEOF"></a>

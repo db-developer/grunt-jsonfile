@@ -305,7 +305,8 @@ module.exports.updateValues = function updateValues( destination, source ) {
  *
  *  1. Validate the configuration of the target (see `getTargetConfig`) and
  *     the task options (see `getOptions`), before any file is read or
- *     written.
+ *     written. With `--verbose`, name the properties of the target that
+ *     the task does not know (see `getUnknownTargetKeys`, #137).
  *  2. Resolve the JSON template of the target (see `getTemplate`). A file
  *     may contain any JSON value, but the steps `set`, `merge` and `update`
  *     need a plain object.
@@ -329,6 +330,12 @@ module.exports.updateValues = function updateValues( destination, source ) {
 module.exports.runTask = function runTask( grunt, task ) {
   const targetconfig = options.getTargetConfig( task );
   const eof          = options.getEOF( task );
+  const unknown      = options.getUnknownTargetKeys( task.data );
+
+  if ( unknown.length > 0 ) {
+       grunt.verbose.writeln( `Target '${ task.target }': unknown properties are ignored: ${ unknown.join( ", " )}` );
+  }
+
   const jsontemplate = module.exports.getTemplate( grunt, task, targetconfig );
   const step         = [ "set", "merge", "update" ].find(( name ) => targetconfig[ name ]);
 

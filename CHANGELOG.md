@@ -51,6 +51,9 @@ This file records every change that affects users of the package, including chan
 - **Breaking:** every line break of a written file uses the line ending of
   the platform. On Windows, the lines ended with LF and only the end of line
   added by `EOF: true` with CRLF (#136)
+- With `--verbose`, the task names the properties of a target that it does
+  not know, e.g. a typo such as `temlpate`, and also `src` and `files`, which
+  it does not use (#137)
 
 ## [3.0.1] - 2026-12-20
 

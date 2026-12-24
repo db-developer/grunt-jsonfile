@@ -15,6 +15,7 @@
     * [.getTargetConfig()](api.md/options/index.md#module_grunt-jsonfile/options.getTargetConfig)
     * [.getEOF()](api.md/options/index.md#module_grunt-jsonfile/options.getEOF)
     * [.getTemplateReferenceFromOptions()](api.md/options/index.md#module_grunt-jsonfile/options.getTemplateReferenceFromOptions)
+    * [.getUnknownTargetKeys()](api.md/options/index.md#module_grunt-jsonfile/options.getUnknownTargetKeys)
 * [grunt-jsonfile/options/jsonfile](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile)
     * [.createOptionError(path, expected, value)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.createOptionError) ⇒ <code>TypeError</code>
     * [.validateJSONValue(path, value)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.validateJSONValue) ⇒ <code>undefined</code>
@@ -22,6 +23,7 @@
     * [.validateTemplate(path, template)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.validateTemplate) ⇒ <code>Object</code> \| <code>string</code> \| <code>undefined</code>
     * [.validateValues(path, values)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.validateValues) ⇒ <code>Object</code> \| <code>undefined</code>
     * [.getTargetConfig(task)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getTargetConfig) ⇒ <code>Object</code>
+    * [.getUnknownTargetKeys(data)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getUnknownTargetKeys) ⇒ <code>Array.&lt;string&gt;</code>
     * [.getEOF(task)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getEOF) ⇒ <code>string</code>
     * [.getTemplateReferenceFromOptions(grunt, task, templatename)](api.md/options/jsonfile.md#module_grunt-jsonfile/options/jsonfile.getTemplateReferenceFromOptions) ⇒ <code>\*</code>
 * [grunt-jsonfile/tasks](api.md/tasks/index.md#module_grunt-jsonfile/tasks)

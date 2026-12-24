@@ -34,6 +34,13 @@ const EMPTY = "";
 const OPTIONS = { EOF: false }
 
 /**
+ *  The properties of a target that the task knows: its own and `options`,
+ *  which Grunt reads.
+ *  @ignore
+ */
+const TARGETKEYS = [ "template", "set", "merge", "update", "dest", "options" ];
+
+/**
  *  Creates the error for an invalid value of an option or a target property.
  *
  *  @function module:grunt-jsonfile/options/jsonfile.createOptionError
@@ -181,7 +188,8 @@ module.exports.validateValues = function validateValues( path, values ) {
  *      not set, `null` or `false`.
  *    - `dest`: always an array of paths. Not set, `undefined` or `null`:
  *      `<target>.json`.
- *    - Unknown keys are ignored and not part of the result.
+ *    - Unknown keys are ignored and not part of the result (see
+ *      {@link module:grunt-jsonfile/options/jsonfile.getUnknownTargetKeys}).
  *
  *  A new object is returned on every call; the input is not changed.
  *  `template`, `set`, `merge` and `update` are the objects of the target,
@@ -216,6 +224,25 @@ module.exports.getTargetConfig = function getTargetConfig( task ) {
     update:   module.exports.validateValues(   "update",   data.update   ),
     dest:     destinations
   };
+}
+
+/**
+ *  Returns the names of the properties of a target that the task does not
+ *  know (#137).
+ *
+ *  Known are `template`, `set`, `merge`, `update`, `dest` and `options`.
+ *  The file properties that Grunt reads (`files`, `src`, `expand`, ...) are
+ *  unknown: the task does not use them, so they have no effect.
+ *
+ *  @function module:grunt-jsonfile/options/jsonfile.getUnknownTargetKeys
+ *  @param    {*} data - The configuration of the target (`task.data`).
+ *  @returns  {Array<string>} The unknown keys, in the order of the target;
+ *                            an empty array if `data` is not a plain object
+ *                            (see {@link module:grunt-jsonfile/options/jsonfile.getTargetConfig}).
+ */
+module.exports.getUnknownTargetKeys = function getUnknownTargetKeys( data ) {
+  if ( ! utils.isPlainObject( data )) { return [ ]; }
+  return Object.keys( data ).filter(( key ) => ! TARGETKEYS.includes( key ));
 }
 /**
  *  Resolves the effective end-of-file (EOF) sequence for the current

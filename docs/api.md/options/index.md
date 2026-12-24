@@ -12,6 +12,7 @@
     * [.getTargetConfig()](#module_grunt-jsonfile/options.getTargetConfig)
     * [.getEOF()](#module_grunt-jsonfile/options.getEOF)
     * [.getTemplateReferenceFromOptions()](#module_grunt-jsonfile/options.getTemplateReferenceFromOptions)
+    * [.getUnknownTargetKeys()](#module_grunt-jsonfile/options.getUnknownTargetKeys)
 
 
 <br><a name="module_grunt-jsonfile/options.getOptions"></a>
@@ -44,5 +45,13 @@
 > Resolves a named JSON template from the task configuration.
 
 **See**: module:grunt-jsonfile/options/jsonfile.getTemplateReferenceFromOptions  
+
+<br><a name="module_grunt-jsonfile/options.getUnknownTargetKeys"></a>
+
+### grunt-jsonfile/options.getUnknownTargetKeys()
+> Returns the names of the properties of a target that the task does not
+>  know.
+
+**See**: module:grunt-jsonfile/options/jsonfile.getUnknownTargetKeys  
 
 <!-- markdownlint-disable-file -->

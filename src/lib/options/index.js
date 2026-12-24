@@ -49,3 +49,12 @@ module.exports.getEOF = jsonfile.getEOF;
  *  @see module:grunt-jsonfile/options/jsonfile.getTemplateReferenceFromOptions
  */
 module.exports.getTemplateReferenceFromOptions = jsonfile.getTemplateReferenceFromOptions;
+
+/**
+ *  Returns the names of the properties of a target that the task does not
+ *  know.
+ *
+ *  @function module:grunt-jsonfile/options.getUnknownTargetKeys
+ *  @see module:grunt-jsonfile/options/jsonfile.getUnknownTargetKeys
+ */
+module.exports.getUnknownTargetKeys = jsonfile.getUnknownTargetKeys;

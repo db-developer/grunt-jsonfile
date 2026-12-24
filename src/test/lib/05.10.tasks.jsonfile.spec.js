@@ -250,4 +250,67 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
         expect( error.message ).to.contain( "'merge' needs a plain object" );
     });
   });
+  describe( "Testing function 'runTask' with unknown target properties (#137)", () => {
+    const dest = "./src/test/tmp/unknown.json";
+
+    // runs the task with a stub of grunt and returns the calls of grunt.verbose and grunt.file in their order
+    function run( data ) {
+      const calls = [ ];
+      const grunt = { util,
+        verbose: { writeln:  ( line ) => { calls.push([ "log",   line ]); }},
+        file:    { readJSON: ( path ) => { calls.push([ "read",  path ]); return { }; },
+                   write:    ( path ) => { calls.push([ "write", path ]); }}
+      };
+      let error;
+      try { jsonfile.runTask( grunt, { target: "target1", data, options: () => ({ }) }); }
+      catch ( failure ) { error = failure; }
+      return { calls, error };
+    }
+
+    // runs the task with the real grunt and returns what grunt writes to its output stream
+    function output( verbose, data ) {
+      const log      = env.grunt.log.options;
+      const stream   = log.outStream;
+      const previous = env.grunt.option( "verbose" );
+      const written  = [ ];
+      env.grunt.option( "verbose", verbose );
+      log.outStream = { write: ( text ) => { written.push( text ); }};
+      try { jsonfile.runTask( env.grunt, { target: "target1", data, options: () => ({ }) }); }
+      finally {
+        log.outStream = stream;
+        env.grunt.option( "verbose", previous );
+      }
+      return written.join( "" );
+    }
+
+    it( "should name the target and the unknown properties before it reads the template, and write the file", () => {
+        const { calls, error } = run({ temlpate: "tmpl1", template: "file.json", mrege: { a: 1 }, dest: "a.json" });
+        expect( error ).to.be( undefined );
+        expect( calls ).to.eql([
+          [ "log",   "Target 'target1': unknown properties are ignored: temlpate, mrege" ],
+          [ "read",  "file.json" ],
+          [ "write", "a.json"    ]
+        ]);
+    });
+    it( "should name 'src' and 'files', which the task does not use", () => {
+        const { calls } = run({ src: [ "a.json" ], files: { "b.json": [ "a.json" ]}, dest: "a.json" });
+        expect( calls[ 0 ]).to.eql([ "log", "Target 'target1': unknown properties are ignored: src, files" ]);
+    });
+    it( "should log nothing if the target has no unknown properties", () => {
+        const { calls } = run({ template: { a: 1 }, set: { }, merge: { }, update: { }, dest: "a.json", options: { }});
+        expect( calls ).to.eql([[ "write", "a.json" ]]);
+    });
+    it( "should log nothing if the target has an invalid value", () => {
+        const { calls, error } = run({ temlpate: "tmpl1", set: 1 });
+        expect( error ).to.be.a( TypeError );
+        expect( calls ).to.eql([ ]);
+    });
+    it( "should show the line with the real grunt and --verbose", () => {
+        expect( output( true, { temlpate: "tmpl1", dest })).to.contain(
+          "Target 'target1': unknown properties are ignored: temlpate\n" );
+    });
+    it( "should show nothing with the real grunt and without --verbose", () => {
+        expect( output( false, { temlpate: "tmpl1", dest })).to.be( "" );
+    });
+  });
 });
