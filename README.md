@@ -202,6 +202,13 @@ const jsonfile = {
 | a plain object | the template itself |
 | any other value | the task fails, even if no target uses the template |
 
+A target may set `options.templates` itself. Grunt then replaces the
+templates of the task level with those of the target, it does not combine
+them: the target finds only its own named templates.
+
+If the file of a named template does not exist, the task fails with an
+error that names the target, the template and the file.
+
 ------------------------------------------------------------------------
 
 ### defining templates inside a target
@@ -212,7 +219,7 @@ A target may define its template directly instead of referencing
 | `template` | Result |
 | --- | --- |
 | not set, `undefined`, `null` | the target starts with an empty object |
-| a non-empty string | the [named template](#referencing-templates), or the path to a JSON file if there is no template with this name |
+| a non-empty string | the [named template](#referencing-templates), or the path to a JSON file if there is no template with this name; if the file does not exist either, the task fails with an error that lists the named templates |
 | a plain object | the template itself |
 | any other value | the task fails |
 

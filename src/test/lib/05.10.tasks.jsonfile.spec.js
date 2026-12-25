@@ -143,18 +143,68 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
           expect( env.grunt.file.readJSON( dest )).to.eql( env.grunt.file.readJSON( "package.json" ));
       });
     });
-    it( "should pass on the error of grunt if the file cannot be read, and write nothing", () => {
-        const failure = new Error( "cannot read" );
+    // the file does not exist: the task names the template instead of passing on the error of grunt (#138)
+    it( "should fail with an error that names the template if the file does not exist, and write nothing", () => {
         const calls   = [ ];
         const grunt   = { file: {
-          readJSON: ( path ) => { calls.push( `read ${ path }`  ); throw failure; },
-          write:    ( path ) => { calls.push( `write ${ path }` ); }
+          exists:   ( path ) => { calls.push( `exists ${ path }` ); return false; },
+          readJSON: ( path ) => { calls.push( `read ${ path }`   ); return { }; },
+          write:    ( path ) => { calls.push( `write ${ path }`  ); }
         }};
         const task    = { options: () => ({ }), target: "target", data: { template: "missing.json", dest }};
         expect(() => { jsonfile.runTask( grunt, task ); }).to.throwException(( error ) => {
+          expect( error.message ).to.be(
+            "Target 'target': template 'missing.json' is neither a named template nor a file (no named templates)" );
+        });
+        expect( calls ).to.eql([ "exists missing.json" ]);
+    });
+    it( "should pass on the error of grunt if the file exists but cannot be read, and write nothing", () => {
+        const failure = new Error( "cannot read" );
+        const calls   = [ ];
+        const grunt   = { file: {
+          exists:   ( path ) => { calls.push( `exists ${ path }` ); return true; },
+          readJSON: ( path ) => { calls.push( `read ${ path }`   ); throw failure; },
+          write:    ( path ) => { calls.push( `write ${ path }`  ); }
+        }};
+        const task    = { options: () => ({ }), target: "target", data: { template: "broken.json", dest }};
+        expect(() => { jsonfile.runTask( grunt, task ); }).to.throwException(( error ) => {
           expect( error ).to.be( failure );
         });
-        expect( calls ).to.eql([ "read missing.json" ]);
+        expect( calls ).to.eql([ "exists broken.json", "read broken.json" ]);
+    });
+  });
+  describe( "Testing function 'runTask' with the real grunt and a template that cannot be found (#138)", () => {
+    const dest = "./src/test/tmp/notfound.json";
+
+    it( "should name the template and write nothing if the file does not exist", () => {
+        if ( env.grunt.file.exists( dest )) { env.grunt.file.delete( dest ); }
+        const task = { options: () => ({ templates: { tmpl1: { a: 1 }}}), target: "target1", data: { template: "tmpl1x", dest }};
+        expect(() => { jsonfile.runTask( env.grunt, task ); }).to.throwException(( error ) => {
+          expect( error.message ).to.be(
+            "Target 'target1': template 'tmpl1x' is neither a named template nor a file (named templates: tmpl1)" );
+        });
+        expect( env.grunt.file.exists( dest )).to.be( false );
+    });
+    it( "should name the named template and its file if the file does not exist", () => {
+        const task = { options: () => ({ templates: { tmpl1: "src/test/tmp/missing.json" }}), target: "target1", data: { template: "tmpl1", dest }};
+        expect(() => { jsonfile.runTask( env.grunt, task ); }).to.throwException(( error ) => {
+          expect( error.message ).to.be(
+            "Target 'target1': named template 'tmpl1' names a file that does not exist: 'src/test/tmp/missing.json'" );
+        });
+    });
+    // grunt merges the options of the task and of the target shallowly: options.templates of the target
+    // replaces all templates of the task level (README, "defining templates")
+    it( "should not find a template of the task level if the target sets options.templates", () => {
+        const path = [ env.name, env.task.target, "options" ];
+        env.grunt.config.set( path, { templates: { own: { b: 1 }}});
+        try {
+          expect(() => { jsonfile.getTemplate( env.grunt, env.task, { template: "two" }); }).to.throwException(( error ) => {
+            expect( error.message ).to.be(
+              `Target '${ env.task.target }': template 'two' is neither a named template nor a file (named templates: own)` );
+          });
+          expect( jsonfile.getTemplate( env.grunt, env.task, { template: "own" })).to.eql({ b: 1 });
+        }
+        finally { env.grunt.config.set( path, undefined ); }
     });
   });
   describe( "Testing function 'runTask' with the values of options and target (#101)", () => {
@@ -162,6 +212,7 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
     function run( options, data ) {
       const calls = [ ];
       const grunt = { util, file: {
+        exists:   (               ) => true,
         readJSON: ( path          ) => { calls.push([ "read",  path          ]); return { file: path }; },
         write:    ( path, content ) => { calls.push([ "write", path, content ]); }
       }};
@@ -212,6 +263,7 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
     function run( content, data ) {
       const written = [ ];
       const grunt   = { util, file: {
+        exists:   (      ) => true,
         readJSON: ( path ) => { expect( path ).to.be( "file.json" ); return content; },
         write:    ( path, text ) => { written.push( text ); }
       }};
@@ -287,7 +339,8 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
       const calls = [ ];
       const grunt = { util,
         verbose: { writeln:  ( line ) => { calls.push([ "log",   line ]); }},
-        file:    { readJSON: ( path ) => { calls.push([ "read",  path ]); return { }; },
+        file:    { exists:   (      ) => true,
+                   readJSON: ( path ) => { calls.push([ "read",  path ]); return { }; },
                    write:    ( path ) => { calls.push([ "write", path ]); }}
       };
       let error;

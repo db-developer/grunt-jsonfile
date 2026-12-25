@@ -25,6 +25,7 @@ describe( "10.01.readme.examples.spec.js", () => {
   function run( jsonfile, target ) {
     const written = { };
     const grunt   = { util, file: {
+      exists:   ( path ) => path === "config/template.json",
       readJSON: ( path ) => {
         expect( path ).to.be( "config/template.json" );
         return structuredClone( TEMPLATE );

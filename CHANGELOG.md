@@ -75,6 +75,20 @@ This file records every change that affects users of the package, including chan
   not know, e.g. a typo such as `temlpate`, and also `src` and `files`, which
   it does not use (#137)
 
+### Fixed
+
+- A template that cannot be found fails with an error that names it,
+  instead of the error of Grunt about a file (#138):
+  - a name that is neither a named template nor a file:
+    `Target '<target>': template '<name>' is neither a named template nor a file (named templates: <names>)`
+  - a named template whose file does not exist:
+    `Target '<target>': named template '<name>' names a file that does not exist: '<path>'`
+
+  The task no longer reads a file that does not exist, so Grunt versions
+  with an old `grunt-legacy-util` no longer report
+  `nodeUtil.isError is not a function` for it. The README says that
+  `options.templates` of a target replaces the templates of the task level
+
 ## [3.0.1] - 2026-12-20
 
 ### Fixed

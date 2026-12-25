@@ -37,6 +37,9 @@ const utils   = require( "../utils"   );
  *        named template, or the content of its file, is returned.
  *     b) If no template with that name exists, or if `options.templates`
  *        is not set, the string is treated as a file path.
+ *     c) If that file does not exist either, an error names the target,
+ *        the template and the named templates (#138). A file that exists
+ *        but cannot be read keeps the error of `grunt.file.readJSON`.
  *
  *  Returned objects are deep-cloned using `structuredClone` in order to
  *  guarantee target isolation and prevent cross-target side effects.
@@ -50,6 +53,8 @@ const utils   = require( "../utils"   );
  *  @param   {Object}     targetconfig - The validated configuration of the target (see
  *                                       {@link module:grunt-jsonfile/options/jsonfile.getTargetConfig}).
  *  @returns {*} A JSON object template, or the JSON content of the file.
+ *  @throws  {Error} If the template is neither a named template nor an
+ *                   existing file (#138), or if a file cannot be read.
  */
 module.exports.getTemplate = function getTemplate( grunt, task, targetconfig ) {
   const reference = targetconfig?.template ?? { };
@@ -59,7 +64,16 @@ module.exports.getTemplate = function getTemplate( grunt, task, targetconfig ) {
   }
 
   const resolved = options.getTemplateReferenceFromOptions( grunt, task, reference );
-  return ( resolved === undefined ) ? grunt.file.readJSON( reference ) : structuredClone( resolved );
+
+  if ( resolved !== undefined ) { return structuredClone( resolved ); }
+  if ( ! grunt.file.exists( reference )) {
+       const names = Object.entries( options.getOptions( task ).templates )
+                           .filter(([ , template ]) => template !== undefined && template !== null )
+                           .map(([ name ]) => name );
+       const known = ( names.length > 0 ) ? `named templates: ${ names.join( ", " )}` : "no named templates";
+       throw new Error( `Target '${ task.target }': template '${ reference }' is neither a named template nor a file (${ known })` );
+  }
+  return grunt.file.readJSON( reference );
 };
 /**
  *  Assigns all enumerable own properties from `source` to `destination`.

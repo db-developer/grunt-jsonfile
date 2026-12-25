@@ -37,6 +37,9 @@
 >        named template, or the content of its file, is returned.
 >     b) If no template with that name exists, or if `options.templates`
 >        is not set, the string is treated as a file path.
+>     c) If that file does not exist either, an error names the target,
+>        the template and the named templates (#138). A file that exists
+>        but cannot be read keeps the error of `grunt.file.readJSON`.
 > 
 >  Returned objects are deep-cloned using `structuredClone` in order to
 >  guarantee target isolation and prevent cross-target side effects.
@@ -45,6 +48,11 @@
 >    - Node.js >= 24 is required, as set in package.json engines field.
 
 **Returns**: <code>\*</code> - A JSON object template, or the JSON content of the file.  
+**Throws**:
+
+- <code>Error</code> If the template is neither a named template nor an
+                  existing file (#138), or if a file cannot be read.
+
 
 | Param | Type | Description |
 | --- | --- | --- |

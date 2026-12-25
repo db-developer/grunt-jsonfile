@@ -251,7 +251,8 @@
 >       path (#102).
 >    3. If the template is a string, it is interpreted as a file path and
 >       loaded via `grunt.file.readJSON(...)`. The result is `null` if the
->       file contains `null` (#114).
+>       file contains `null` (#114). If the file does not exist, an error
+>       names the target, the template and the file (#138).
 >    4. If the template is a plain object, it is returned as-is.
 > 
 >  No deep cloning is performed. Objects stored in `options.templates`
@@ -262,7 +263,8 @@
 **Throws**:
 
 - <code>TypeError</code> If an option has an invalid value (propagated from `getOptions`).
-- <code>Error</code> If `grunt.file.readJSON` fails (e.g. invalid path or
+- <code>Error</code> If the file of the named template does not exist
+                       (#138), or if `grunt.file.readJSON` fails (e.g.
                        invalid JSON content).
 
 
