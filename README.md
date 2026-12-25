@@ -373,7 +373,8 @@ soon as one of them is set, and writes nothing. Without them, the value is
 written as it is.
 
 The keys of an object and the indexes of an array follow the same rules.
-In `merge` and `update`, a key of the operand means:
+This is the short form; [docs/operands.md](docs/operands.md) explains them
+in detail. In `merge` and `update`, a key of the operand means:
 
 | Key of `merge` or `update` | Result in the template |
 | --- | --- |
@@ -384,8 +385,7 @@ In `merge` and `update`, a key of the operand means:
 
 `update` changes only keys that the template has, `merge` also adds the
 others. `set` replaces values as a whole. JSON has no holes: a removed
-position of an array is written as `null`. [docs/operands.md](docs/operands.md)
-explains the rules step by step, with examples.
+position of an array is written as `null`.
 
 ------------------------------------------------------------------------
 
