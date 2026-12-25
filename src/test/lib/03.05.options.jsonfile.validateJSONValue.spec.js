@@ -21,7 +21,7 @@ describe( "03.05.options.jsonfile.validateJSONValue.spec.js", () => {
   const fails = ( callback, path, value ) => {
     expect( callback ).to.throwException(( error ) => {
       expect( error ).to.be.a( TypeError );
-      expect( error.message ).to.be( `Invalid option '${ path }': expected ${ EXPECTED }, got ${ inspect( value )}` );
+      expect( error.message ).to.be( `Invalid value for option '${ path }': expected ${ EXPECTED }, got ${ inspect( value )}` );
     });
   };
 

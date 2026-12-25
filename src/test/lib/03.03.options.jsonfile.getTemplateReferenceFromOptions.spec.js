@@ -61,7 +61,7 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
             jsonfile.getTemplateReferenceFromOptions({ }, { options: () => ({ templates })}, "x" );
           }).to.throwException(( error ) => {
             expect( error ).to.be.a( TypeError );
-            expect( error.message ).to.contain( "Invalid option 'templates'" );
+            expect( error.message ).to.contain( "Invalid value for option 'templates'" );
           });
       });
     });

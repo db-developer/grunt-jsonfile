@@ -43,6 +43,10 @@ const TARGETKEYS = [ "template", "set", "merge", "update", "dest", "options" ];
 /**
  *  Creates the error for an invalid value of an option or a target property.
  *
+ *  The message reads
+ *  `Invalid value for option '<path>': expected <expected>, got <value>`:
+ *  the option is valid, its value is not (#150).
+ *
  *  @function module:grunt-jsonfile/options/jsonfile.createOptionError
  *  @param    {string} path     - Name of the option, with dots for properties (`templates.name`).
  *  @param    {string} expected - Description of the valid values.
@@ -50,7 +54,7 @@ const TARGETKEYS = [ "template", "set", "merge", "update", "dest", "options" ];
  *  @returns  {TypeError} The error; the caller throws it.
  */
 module.exports.createOptionError = function createOptionError( path, expected, value ) {
-  return new TypeError( `Invalid option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
+  return new TypeError( `Invalid value for option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
 }
 
 /**
