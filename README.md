@@ -71,11 +71,17 @@ Main capabilities:
 ## requirements
 
 - Node.js \>= 24
-- Grunt \>= 1.0.0
+- Grunt \>= 1.3.0
 
 Grunt is a peer dependency: your project chooses its version, and npm
 installs it if it is missing. Newer versions, also new major versions, are
 allowed but not tested; you use them at your own risk.
+
+If Grunt reports `nodeUtil.isError is not a function`, e.g. for a template
+file that is not valid JSON or for a target that does not exist, your
+lockfile contains an old version of Grunt's package `grunt-legacy-util`.
+Run `npm update grunt-legacy-util` to get at least version 2.0.2, which
+supports the current Node.js.
 
 ------------------------------------------------------------------------
 

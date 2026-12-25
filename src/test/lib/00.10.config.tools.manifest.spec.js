@@ -83,8 +83,8 @@ describe( "00.10.config.tools.manifest.spec.js", () => {
         expect( result.files   ).to.contain( "CHANGELOG.md" );
         expect( result ).not.to.have.property( "scripts"          );
         expect( result ).not.to.have.property( "devDependencies"  );
-        // grunt is a peer dependency, open upwards (#74)
-        expect( result.peerDependencies ).to.eql({ grunt: ">=1.0.0" });
+        // grunt is a peer dependency, open upwards (#74), from the first version that works on Node.js 24 (#135)
+        expect( result.peerDependencies ).to.eql({ grunt: ">=1.3.0" });
         // npm ignores this field since npm 3 (#75)
         expect( result ).not.to.have.property( "engineStrict"     );
     });

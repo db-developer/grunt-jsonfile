@@ -3,7 +3,7 @@
 [\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
 This page lists the frameworks and tools that `grunt-jsonfile` uses.
-Grunt is a peer dependency (`>=1.0.0`): the project that loads the plugin
+Grunt is a peer dependency (`>=1.3.0`): the project that loads the plugin
 with `grunt.loadNpmTasks()` provides it, and this repository also lists it
 as a devDependency. All other tools are devDependencies. The package has no
 `dependencies`.
