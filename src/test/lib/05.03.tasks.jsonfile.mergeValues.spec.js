@@ -14,6 +14,13 @@ describe( "05.03.tasks.jsonfile.mergeValues.spec.js", () => {
 
   const jsonfile = require( "../../lib/tasks/jsonfile" );
 
+  // an array of the given length with values at the given indexes, all others are holes
+  // (array literals with holes are refused by the linter)
+  const sparse = ( length, values ) => Object.assign( new Array( length ), values );
+
+  // length and own entries of an array: tells holes apart from undefined
+  const shape  = ( array ) => ({ length: array.length, entries: Object.entries( array ) });
+
   describe( "Testing exports of module 'lib/tasks/jsonfile'", () => {
     it( "Function 'mergeValues' should exist", () => {
         expect( jsonfile.mergeValues ).not.to.be( undefined  );
@@ -30,293 +37,150 @@ describe( "05.03.tasks.jsonfile.mergeValues.spec.js", () => {
         expect(() => { jsonfile.mergeValues( destination, undefined ); }).to.throwException();
         expect(() => { jsonfile.mergeValues( destination, null      ); }).to.throwException();
     });
-    it( "should add a value to an empty 'destination'", () => {
-        const destination = { };
-        const source      = { dummy: "value" };
-        expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
-        expect( destination ).to.eql({ dummy: "value" });
+    it( "should throw a TypeError if destination or source is not a plain object", () => {
+        [ null, undefined, [ ], "string" ].forEach(( value ) => {
+          expect(() => jsonfile.mergeValues( value, { })).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.be( "mergeValues: destination must be a plain object." );
+          });
+          expect(() => jsonfile.mergeValues({ }, value )).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+            expect( error.message ).to.be( "mergeValues: source must be a plain object." );
+          });
+        });
     });
-    it( "should be callable with 'destination' { 1 } and 'source' { 1 }", () => {
-        const destination = { hurz: "to be deleted" };
-        const source      = { hurz: false, dummy: "value" };
-        expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
-        expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
+    it( "should ignore prototype properties of source objects, but must throw Exception", () => {
+        const source = Object.create({ protoProp: 42 });
+        source.ownProp = 1;
+        expect(() => { jsonfile.mergeValues({ }, source )}).to.throwException();
     });
-    it( "should be callable with 'destination' { 1 } and 'source' { 2 }", () => {
-        const destination = { hurz: "to be deleted" };
-        const source      = { hurz: null, dummy: "value" };
-        expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
-        expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
+    it( "should return the destination object", () => {
+        const destination = { a: 1 };
+        expect( jsonfile.mergeValues( destination, { b: 2 })).to.be( destination );
     });
-    it( "should be callable with 'destination' { 1 } and 'source' { 3 }", () => {
-        const destination = { hurz: "to be deleted" };
-        const source      = { hurz: undefined, dummy: "value" };
-        expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
-        expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
-    });
-    it( "should be callable with 'destination' { 2 } and 'source' { 3 }", () => {
-        const destination = { hurz: 4 };
-        const source      = { hurz: 9 };
-        expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
-        expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
-    });
-    it( "should be callable with 'destination' { 3 } and 'source' { 4.0 }", () => {
-        const thurz       = [ 1, 2, 3 ];
-        const churz       = [ 3, 4, 5 ];
-        const destination = { hurz: [ ...thurz ]};
-        const source      = { hurz: [ ...churz ]};
-        const expected    = { hurz: Array.from(new Set([...thurz, ...churz]))};
-        expect(() => { jsonfile.mergeValues( destination, source )}).not.to.throwException();
-        expect( JSON.stringify( destination ) === JSON.stringify( expected )).to.be.ok();
-    });
-    it( "should be callable with 'destination' { 3 } and 'source' { 4.1 }", () => {
-        const destination = { hurz: [ 1, 2, 3 ]};
-        const source      = { hurz: "blubb"};
-        expect(() => { jsonfile.mergeValues( destination, source )}).not.to.throwException();
-        expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
-    });
-    it( "should be callable with 'destination' { 4 } and 'source' { 5 }", () => {
-        const destination = { hurz: { }};
-        const source      = { hurz: undefined };
-        expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
-        expect( JSON.stringify( destination ) === JSON.stringify( source )).to.be.ok();
-    });
-    it( "should be callable with 'destination' { 5 } and 'source' { 6 }", () => {
-        const destination = { hurz: { gnarf: "fun" }};
-        const source      = { hurz: { test:  "out of fun" }};
-        expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
-        expect( destination ).to.eql({ hurz: { gnarf: "fun", test: "out of fun" }});
-    });
-    it( "should be callable with 'destination' { 6 } and 'source' { 7 }", () => {
-        const destination = { hurz: () => { }};
-        const source      = { hurz: "blubb"  };
-        expect(() => { jsonfile.mergeValues( destination, source ); }).not.to.throwException();
-        expect( destination ).to.eql({ hurz: "blubb" });
+    it( "should leave the destination unchanged for an empty source", () => {
+        const destination = { a: 1 };
+        jsonfile.mergeValues( destination, { });
+        expect( destination ).to.eql({ a: 1 });
     });
   });
 
-  describe( "Testing edge-cases on function 'mergeValues' of module 'lib/tasks/jsonfile'", () => {
-    it( "should deep-merge nested plain objects without replacing existing keys", () => {
-        const destination = { a: { b: 1 } };
-        const source      = { a: { c: 2 } };
-
+  // #134: a key of an object and an index of an array follow the same rules
+  describe( "Testing the rules of 'mergeValues' for the keys of an object (#134)", () => {
+    it( "should replace the value of a key with a value", () => {
+        expect( jsonfile.mergeValues({ a: 1, b: 2 }, { a: 5 })).to.eql({ a: 5, b: 2 });
+    });
+    it( "should replace a value with false", () => {
+        expect( jsonfile.mergeValues({ a: "old" }, { a: false })).to.eql({ a: false });
+    });
+    it( "should keep the value of a key if the source sets null", () => {
+        expect( jsonfile.mergeValues({ a: 1, b: 2 }, { a: null })).to.eql({ a: 1, b: 2 });
+    });
+    it( "should remove a key if the source sets undefined", () => {
+        const result = jsonfile.mergeValues({ a: 1, b: 2 }, { a: undefined });
+        expect( result ).to.eql({ b: 2 });
+        expect( Object.hasOwn( result, "a" )).to.be( false );
+    });
+    it( "should keep the keys that the source does not have", () => {
+        expect( jsonfile.mergeValues({ a: 1, b: 2 }, { b: 3 })).to.eql({ a: 1, b: 3 });
+    });
+    it( "should add the keys that only the source has", () => {
+        expect( jsonfile.mergeValues({ a: 1 }, { a: 5, c: 7 })).to.eql({ a: 5, c: 7 });
+    });
+    it( "should add nothing for a key that only the source has if it is null or undefined", () => {
+        expect( jsonfile.mergeValues({ a: 1 }, { b: null, c: undefined })).to.eql({ a: 1 });
+    });
+    it( "should apply the rules to nested objects", () => {
+        const destination = { o: { a: 1, b: 2, c: 3 }};
+        jsonfile.mergeValues( destination, { o: { a: 5, b: null, c: undefined, d: 4 }});
+        expect( destination ).to.eql({ o: { a: 5, b: 2, d: 4 }});
+    });
+    it( "should apply the rules to an array in an object", () => {
+        expect( jsonfile.mergeValues({ o: { a: [ 1, 2 ]}}, { o: { a: [ null, 3 ]}})).to.eql({ o: { a: [ 1, 3 ]}});
+    });
+    it( "should replace a value if the template and the source have different types", () => {
+        expect( jsonfile.mergeValues({ a: 1 },          { a: { x: 1 }}      )).to.eql({ a: { x: 1 }});
+        expect( jsonfile.mergeValues({ a: { b: 1 }},    { a: 5 }            )).to.eql({ a: 5 });
+        expect( jsonfile.mergeValues({ a: [ 1, 2 ]},    { a: { 1: 5, x: 3 }})).to.eql({ a: { 1: 5, x: 3 }});
+        expect( jsonfile.mergeValues({ a: { x: 1 }},    { a: [ 5 ]}         )).to.eql({ a: [ 5 ]});
+        expect( jsonfile.mergeValues({ a: [ 1, 2, 3 ]}, { a: "blubb" }      )).to.eql({ a: "blubb" });
+        expect( jsonfile.mergeValues({ a: () => { }},   { a: "blubb" }      )).to.eql({ a: "blubb" });
+    });
+    it( "should accept objects without a prototype as destination and source", () => {
+        const destination = Object.assign( Object.create( null ), { a: 1 });
+        const source      = Object.assign( Object.create( null ), { a: null, b: 2 });
         jsonfile.mergeValues( destination, source );
-
-        expect( JSON.stringify( destination ) === JSON.stringify({ a: { b: 1, c: 2 }}) ).to.be.ok();
+        expect({ ...destination }).to.eql({ a: 1, b: 2 });
     });
+  });
 
-    it( "should delete nested keys when source value is undefined", () => {
-        const destination = { a: { b: 1, c: 2 }};
-        const source      = { a: { b: undefined }};
-
-        jsonfile.mergeValues( destination, source );
-
-        expect( JSON.stringify( destination ) === JSON.stringify({ a: { c: 2 }}) ).to.be.ok();
+  describe( "Testing the rules of 'mergeValues' for the indexes of an array (#134)", () => {
+    it( "should replace the elements by index", () => {
+        expect( jsonfile.mergeValues({ a: [ 1, 2, 3 ]}, { a: [ 3, 4, 5 ]})).to.eql({ a: [ 3, 4, 5 ]});
+        expect( jsonfile.mergeValues({ a: [ 1, 1, 2 ]}, { a: [ 2, 3, 3 ]})).to.eql({ a: [ 2, 3, 3 ]});
     });
-
-    it( "should append only values not already present when merging arrays", () => {
-        const destination = { a: [ 1, 2, 3 ] };
-        const source      = { a: [ 3, 4, 5 ] };
-
-        jsonfile.mergeValues( destination, source );
-
-        expect( JSON.stringify( destination ) === JSON.stringify({ a: [ 1, 2, 3, 4, 5 ]}) ).to.be.ok();
+    it( "should keep the elements that the source array does not reach", () => {
+        expect( jsonfile.mergeValues({ a: [ 1, 2, 3 ]}, { a: [ 5 ]})).to.eql({ a: [ 5, 2, 3 ]});
     });
-
-    it( "should not duplicate values when identical arrays are merged", () => {
-        const destination = { a: [ 1, 2, 3 ] };
-        const source      = { a: [ 1, 2, 3 ] };
-
-        jsonfile.mergeValues( destination, source );
-
-        expect( JSON.stringify( destination ) === JSON.stringify({ a: [ 1, 2, 3 ]}) ).to.be.ok();
+    it( "should keep an element if the source sets null", () => {
+        expect( jsonfile.mergeValues({ a: [ 1, 2, 3 ]}, { a: [ null, 9, null ]})).to.eql({ a: [ 1, 9, 3 ]});
     });
-
-    it( "should keep duplicates of the destination array and their order (#110)", () => {
-        const destination = { a: [ 1, 1, 2 ], b: [ 1, 1, 2 ], c: [ 2, 1, 2 ], d: [ null, null ]};
-        const source      = { a: [ 3 ],       b: [ 1, 3 ],    c: [ ],         d: [ null, 3 ]};
-
-        jsonfile.mergeValues( destination, source );
-
-        expect( destination.a ).to.eql([ 1, 1, 2, 3 ]);
-        expect( destination.b ).to.eql([ 1, 1, 2, 3 ]);
-        expect( destination.c ).to.eql([ 2, 1, 2 ]);
-        expect( destination.d ).to.eql([ null, null, 3 ]);
+    it( "should keep an element at a hole of the source array", () => {
+        expect( jsonfile.mergeValues({ a: [ 1, 2, 3 ]}, { a: sparse( 2, { 1: 9 })})).to.eql({ a: [ 1, 9, 3 ]});
     });
-
-    it( "should append a value only once if the source array repeats it (#110)", () => {
-        const destination = { a: [ 1 ], b: [ ]};
-        const source      = { a: [ 3, 3 ], b: [ NaN, NaN ]};
-
-        jsonfile.mergeValues( destination, source );
-
-        expect( destination.a ).to.eql([ 1, 3 ]);
-        expect( destination.b.length ).to.be( 1 );
-        expect( destination.b[0] ).to.be.a( "number" );
+    it( "should remove an element if the source sets undefined, without moving the following elements", () => {
+        const result = jsonfile.mergeValues({ a: [ 1, 2, 3 ]}, { a: [ 5, undefined, null ]});
+        expect( shape( result.a )).to.eql( shape( sparse( 3, { 0: 5, 2: 3 })));
     });
-
-    it( "should replace primitive with object", () => {
-        const destination = { a: 1 };
-        const source      = { a: { b: 2 }};
-
-        jsonfile.mergeValues( destination, source );
-
-        expect( JSON.stringify( destination ) === JSON.stringify({ a: { b: 2 }}) ).to.be.ok();
+    it( "should add the elements beyond the end of the template array", () => {
+        expect( jsonfile.mergeValues({ a: [ 1 ]}, { a: [ null, 2 ]})).to.eql({ a: [ 1, 2 ]});
+        expect( jsonfile.mergeValues({ a: [ ]},   { a: [ 2, 3 ]  })).to.eql({ a: [ 2, 3 ]});
     });
-
-    it( "should replace object with primitive", () => {
-        const destination = { a: { b: 1 }};
-        const source      = { a: 5 };
-
-        jsonfile.mergeValues( destination, source );
-
-        expect( JSON.stringify( destination ) === JSON.stringify({ a: 5 }) ).to.be.ok();
+    it( "should leave a hole for the null of an added position, if a later position is added", () => {
+        const result = jsonfile.mergeValues({ a: [ 1 ]}, { a: [ null, null, 3 ]});
+        expect( shape( result.a )).to.eql( shape( sparse( 3, { 0: 1, 2: 3 })));
     });
-
-    it( "should structured-clone assigned objects so source mutations do not affect destination", () => {
-        const destination = {};
-        const source      = { a: { b: 1 }};
-
-        jsonfile.mergeValues( destination, source );
-        source.a.b = 99;
-
-        expect( destination.a.b === 1 ).to.be.ok();
+    it( "should add an array that the template does not have as it is", () => {
+        const result = jsonfile.mergeValues({ }, { a: [ undefined, 2 ]});
+        expect( shape( result.a )).to.eql( shape([ undefined, 2 ]));
     });
-
-    it( "should ignore prototype properties of source objects, but must throw Exception", () => {
-        const proto = { protoProp: 42 };
-        const source = Object.create(proto);
-        source.ownProp = 1;
-
-        const destination = {};
-
-        expect(() => { jsonfile.mergeValues( destination, source )}).to.throwException();
+    it( "should remove the first element and add the second (example of #134)", () => {
+        const result = jsonfile.mergeValues({ a: [{ id: 1 }]}, { a: [ undefined, { id: 2 }]});
+        expect( shape( result.a )).to.eql( shape( sparse( 2, { 1: { id: 2 }})));
     });
-
-    it( "should keep reference identity of destination object", () => {
-        const destination = { a: 1 };
-        const source      = { b: 2 };
-
-        const result = jsonfile.mergeValues( destination, source );
-
-        expect( result === destination ).to.be.ok();
+    it( "should merge objects at the same index", () => {
+        expect( jsonfile.mergeValues({ a: [{ id: 1 }]}, { a: [{ id: 1 }]})).to.eql({ a: [{ id: 1 }]});
+        expect( jsonfile.mergeValues({ a: [{ id: 1 }]}, { a: [{ id: 2 }]})).to.eql({ a: [{ id: 2 }]});
+        expect( jsonfile.mergeValues({ a: [{ id: 1 }]}, { a: [ null, { id: 2 }]})).to.eql({ a: [{ id: 1 }, { id: 2 }]});
+        expect( jsonfile.mergeValues({ a: [ 1, { a: 1 }, 3 ]}, { a: [ 5, { a: null, b: 2 }, null ]}))
+          .to.eql({ a: [ 5, { a: 1, b: 2 }, 3 ]});
     });
-
-    it( "should allow empty source object without modifying destination", () => {
-        const destination = { a: 1 };
-        const source      = {};
-
-        jsonfile.mergeValues( destination, source );
-
-        expect( JSON.stringify( destination ) === JSON.stringify({ a: 1 })).to.be.ok();
+    it( "should apply the rules to nested arrays", () => {
+        expect( jsonfile.mergeValues({ a: [[ 1, 2 ]]}, { a: [[ null, 3, 4 ]]})).to.eql({ a: [[ 1, 3, 4 ]]});
     });
+  });
 
-    it( "should append object values to array only if reference is not already present", () => {
-        const shared = { id: 1 };
-
-        const target    = { a: [ shared ] };
-        const container = { a: [ shared ] };
-
-        jsonfile.mergeValues( target, container );
-
-        // reference already exists → must not be duplicated
-        expect( target.a.length === 1 ).to.be.ok();
-        expect( target.a[0] === shared ).to.be.ok();
-    });
-
-    it( "should append structurally equal objects if they are different references", () => {
-        const target    = { a: [ { id: 1 } ] };
-        const container = { a: [ { id: 1 } ] };
-
-        jsonfile.mergeValues( target, container );
-
-        // objects are structurally equal but different references → allowed
-        expect( target.a.length === 2 ).to.be.ok();
-        expect( target.a[0] !== target.a[1] ).to.be.ok();
-    });
-
-    it( "should clone the values that it appends to an array (#121)", () => {
-        const appended    = { id: 1 };
+  describe( "Testing 'mergeValues' with values that it copies", () => {
+    it( "should clone the values that it assigns, so changes of the source do not reach the destination", () => {
+        const added       = { b: 1 };
+        const element     = { id: 1 };
         const destination = { a: [ 0 ]};
-        const source      = { a: [ appended, appended ]};
-
-        jsonfile.mergeValues( destination, source );
-        appended.id = 99;
-
-        // compared by reference before cloning: the repeated object is appended once
-        expect( destination ).to.eql({ a: [ 0, { id: 1 }]});
+        jsonfile.mergeValues( destination, { o: added, a: [ null, element ]});
+        added.b    = 99;
+        element.id = 99;
+        expect( destination ).to.eql({ a: [ 0, { id: 1 }], o: { b: 1 }});
     });
-
     [ () => {}, Symbol( "test" ), new URL( "https://example.org" )].forEach(( value ) => {
-      it( `should throw if it cannot clone a value that it appends to an array: ${ typeof value } (#121)`, () => {
+      it( `should throw if it cannot clone a value: ${ typeof value } (#121)`, () => {
           const destination = { a: [ 0 ]};
-
-          expect(() => { jsonfile.mergeValues( destination, { a: [ value ]})}).to.throwException(( error ) => {
+          expect(() => { jsonfile.mergeValues( destination, { a: [ null, value ]})}).to.throwException(( error ) => {
+            expect( error.name ).to.be( "DataCloneError" );
+          });
+          expect(() => { jsonfile.mergeValues( destination, { b: value })}).to.throwException(( error ) => {
             expect( error.name ).to.be( "DataCloneError" );
           });
           expect( destination ).to.eql({ a: [ 0 ]});
       });
     });
-
-    it( "should throw if structuredClone encounters non-clonable value (e.g., function)", () => {
-        const target    = {};
-        const container = { a: () => {} };
-
-        expect(() => { jsonfile.mergeValues( target, container )}).to.throwException(( error ) => {
-          expect( error.name ).to.be( "DataCloneError" );
-        });
-    });
-
-    it( "should throw if structuredClone encounters symbol values", () => {
-        const target    = {};
-        const container = { a: Symbol( "test" ) };
-
-        expect(() => { jsonfile.mergeValues( target, container )}).to.throwException(( error ) => {
-          expect( error.name ).to.be( "DataCloneError" );
-        });
-    });
-
-    it( "should handle deeply nested merges with arrays and objects combined", () => {
-        const target = {
-            a: {
-                b: [ 1, 2 ],
-                c: { d: 1 }
-            }
-        };
-
-        const container = {
-            a: {
-                b: [ 2, 3, 4 ],
-                c: { e: 2 }
-            }
-        };
-
-        jsonfile.mergeValues( target, container );
-
-        expect(
-            JSON.stringify( target ) === JSON.stringify({
-                a: {
-                    b: [ 1, 2, 3, 4 ],
-                    c: { d: 1, e: 2 }
-                }
-            })
-        ).to.be.ok();
-    });
-
-    it( "should delete nested object when source explicitly sets it to undefined", () => {
-        const target = {
-          a: {
-            b: { c: 1 }
-          }
-        };
-
-        const container = {
-          a: { b: undefined }
-        };
-
-        jsonfile.mergeValues( target, container );
-
-        expect( JSON.stringify( target ) === JSON.stringify({ a: {} })).to.be.ok();
-    });      
   });
 });

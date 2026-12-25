@@ -49,6 +49,25 @@ describe( "05.02.tasks.jsonfile.setValues.spec.js", () => {
         expect(result.a.self).to.be(result.a);
     });
 
+    // === Rules of set (#134): overwrite without going deeper ===
+    it( "should set null as a value (#134)", () => {
+        expect( jsonfile.setValues({ a: 1, b: 2 }, { a: null })).to.eql({ a: null, b: 2 });
+    });
+
+    it( "should remove a key if the source sets undefined (#134)", () => {
+        const result = jsonfile.setValues({ a: 1, b: 2 }, { a: undefined, c: undefined });
+        expect( result ).to.eql({ b: 2 });
+        expect( Object.hasOwn( result, "a" )).to.be( false );
+        expect( Object.hasOwn( result, "c" )).to.be( false );
+    });
+
+    it( "should replace objects and arrays as a whole (#134)", () => {
+        const result = jsonfile.setValues({ o: { x: 1, y: 2 }, a: [ 1, 2 ], b: [ 1, 3 ]}, { o: { x: 5 }, a: [ undefined, 3 ], b: [ 5 ]});
+        expect( result.o ).to.eql({ x: 5 });
+        expect( Object.entries( result.a )).to.eql([[ "0", undefined ], [ "1", 3 ]]);
+        expect( result.b ).to.eql([ 5 ]);
+    });
+
     // === Edge cases: source is null/undefined ===
     it( "should return destination unchanged if source is null", () => {
         const dest = { a: 1 };

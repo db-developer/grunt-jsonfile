@@ -265,31 +265,53 @@ describe( "10.01.readme.examples.spec.js", () => {
           pname1: 5, pname2: true, pname3: { key: { test: "fun" }}
         })});
     });
-    it( "should append missing values to arrays", () => {
+    it( "should merge arrays by index (#134)", () => {
         const jsonfile = {
           target1: {
             template: {
-              numbers: [ 1, 1, 2 ],
-              objects: [{ id: 1 }]
+              keywords: [ "grunt", "json" ],
+              objects:  [{ id: 1, name: "a" }]
             },
 
             dest: "build/file.json",
 
             merge: {
-              numbers: [ 2, 3, 3 ],   // result: [ 1, 1, 2, 3 ]
-              objects: [{ id: 1 }]    // result: [{ id: 1 }, { id: 1 }]
+              keywords: [ null, null, "build" ],  // result: [ "grunt", "json", "build" ]
+              objects:  [{ name: "b" }]           // result: [{ id: 1, name: "b" }]
             }
           }
         };
 
         expect( run( jsonfile, "target1" )).to.eql({ "build/file.json": json({
-          numbers: [ 1, 1, 2, 3 ], objects: [{ id: 1 }, { id: 1 }]
+          keywords: [ "grunt", "json", "build" ], objects: [{ id: 1, name: "b" }]
         })});
     });
   });
 
   describe( "Testing the examples of 'updating template values'", () => {
-    it( "should replace a value and add a property", () => {
+    it( "should change only what the template has (#134)", () => {
+        const jsonfile = {
+          target1: {
+            template: {
+              version:  "1.0.0",
+              keywords: [ "grunt", "json", "old" ]
+            },
+
+            dest: "build/file.json",
+
+            update: {
+              version:  null,                        // keeps "1.0.0"
+              keywords: [ null, "build", undefined ], // result: [ "grunt", "build", null ]
+              private:  true                         // ignored, the template has no 'private'
+            }
+          }
+        };
+
+        expect( run( jsonfile, "target1" )).to.eql({ "build/file.json": json({
+          version: "1.0.0", keywords: [ "grunt", "build", null ]
+        })});
+    });
+    it( "should replace a value and ignore a property that the template does not have (#134)", () => {
         const BUILD = "...some path";
 
         const jsonfile = {
@@ -305,14 +327,14 @@ describe( "10.01.readme.examples.spec.js", () => {
 
             update: {
               pname1: "fun",
-              xproperty: "added"
+              xproperty: "ignored"
             }
           }
         };
 
         expect( run( jsonfile, "target1" )).to.eql({ "...some path/file.json": json({
           pname1: "fun", pname2: true, pname3: { key: "value" },
-          aproperty: "this property may be removed", xproperty: "added"
+          aproperty: "this property may be removed"
         })});
     });
   });

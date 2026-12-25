@@ -65,20 +65,17 @@ module.exports.getTemplate = function getTemplate( grunt, task, targetconfig ) {
  *  Assigns all enumerable own properties from `source` to `destination`.
  *
  *  This function mutates the `destination` object in place and returns it.
- *  It performs a deep copy of the `source` object via `structuredClone`, meaning that 
- *  nested objects or arrays are cloned, ensuring that the original `source` remains
- *  unmodified under all circumstances.
+ *  `set` overwrites without going deeper (#134):
  *
- *  Use this function to apply a set of key/value pairs to an existing
- *  object. It is intended for cases where you want to merge configuration
- *  objects, patch existing data structures, or apply updates without
- *  creating side-effects between Grunt targets.
+ *    - A value replaces the value of the key as a whole, also a plain
+ *      object or an array. The value is copied with `structuredClone`, so
+ *      `source` stays unmodified.
+ *    - `null` is set as a value.
+ *    - `undefined` removes the key from `destination`.
  *
  *  Important considerations:
  *    - Only enumerable own properties of `source` are copied.
  *    - The prototype of `source` is ignored.
- *    - Nested objects and arrays are deep-cloned; modifying them in `destination`
- *      will not affect `source`.
  *    - Non-clonable values (e.g., functions, DOM elements) will throw errors
  *      from `structuredClone`. This is expected, as the function assumes JSON-like
  *      structures typical for Grunt plugin configurations and JSON files.
@@ -98,64 +95,74 @@ module.exports.setValues = function setValues( destination, source ) {
   else if ( ! utils.isPlainObject( source )) {
        throw new TypeError( "set values: Source must be a plain object." );
   }
-  else return Object.assign( destination, structuredClone( source ));
+  Object.entries( structuredClone( source )).forEach(([ key, value ]) => {
+    if ( value === undefined ) { delete destination[ key ]; }
+    else destination[ key ] = value;
+  });
+  return destination;
 }
 
 /**
- *  Deeply merges properties from `source` into `destination`.
+ *  Applies the keys of `source` to `destination`, in place; the rules of
+ *  `merge` and `update` (#134). The keys of a plain object and the indexes
+ *  of an array follow the same rules:
  *
- *  This function mutates `destination` in place and returns it.
- *  It performs a recursive merge for plain objects and applies
- *  special handling for arrays and deletion semantics.
+ *    - A value replaces the value of the key. If both values are plain
+ *      objects or both are arrays, the rules apply one level deeper.
+ *      Otherwise the value is copied with `structuredClone`.
+ *    - `null`: the value of `destination` stays.
+ *    - `undefined`: the key is removed. In an array the following elements
+ *      do not move up; the position becomes a hole.
+ *    - A key that `source` does not have, also a hole of an array: the
+ *      value of `destination` stays.
+ *    - A key that only `source` has is added if `add` is true (`merge`),
+ *      and ignored otherwise (`update`).
  *
- *  Merge rules:
+ *  @param   {Object|Array} destination - The object or array that is changed.
+ *  @param   {Object|Array} source      - The object or array with the changes.
+ *  @param   {boolean}      add         - Whether keys that only `source` has are added.
+ *  @returns {Object|Array} `destination`.
+ *  @ignore
+ */
+function applyValues( destination, source, add ) {
+  Object.keys( source ).forEach(( key ) => {
+    const value   = source[ key ];
+    const current = destination[ key ];
+
+    if ( value === null || ( ! add && ! Object.hasOwn( destination, key ))) { return; }
+
+    if ( value === undefined ) {
+         delete destination[ key ];
+    }
+    else if (( utils.isPlainObject( current ) && utils.isPlainObject( value )) ||
+             ( Array.isArray( current )       && Array.isArray( value ))) {
+         applyValues( current, value, add );
+    }
+    else destination[ key ] = structuredClone( value );
+  });
+  return destination;
+}
+
+/**
+ *  Merges the values of `source` into `destination`, in place, and
+ *  returns `destination`.
  *
- *  1. If a property in `source` is `undefined`, the corresponding
- *     property is deleted from `destination`.
+ *  The keys of a plain object and the indexes of an array follow the same
+ *  rules (#134):
  *
- *  2. If both `destination[key]` and `source[key]` are plain objects,
- *     they are recursively merged.
+ *    - A value replaces the value of the key. If both values are plain
+ *      objects or both are arrays, the rules apply one level deeper.
+ *      Otherwise the value replaces the value of `destination`.
+ *    - `null` keeps the value of `destination`.
+ *    - `undefined` removes the key. In an array the following elements do
+ *      not move up; the position is written as `null`.
+ *    - A key that `source` does not have, also a hole of an array, keeps
+ *      the value of `destination`.
+ *    - A key that only `source` has is added; an index beyond the end of
+ *      an array as well.
  *
- *  3. If both values are arrays, the arrays are merged by appending
- *     values from `source` that are not already present in the
- *     `destination` array. Equality is determined using JavaScript's
- *     `SameValueZero` comparison semantics (the same behavior as
- *     `Array.prototype.includes`). As a result:
- *
- *        - The elements of the destination array stay unchanged and in
- *          their order, including duplicates.
- *        - Primitive values already present in the destination array
- *          are not inserted again.
- *        - A value that `source` repeats is appended only once.
- *        - Object values are considered identical only if they refer
- *          to the same object reference.
- *        - Structurally equal but different object instances are
- *          treated as distinct values and will be appended.
- *        - Appended values are cloned, after the comparison (#121).
- *
- *  4. In all other cases, the value from `source` replaces the value
- *     in `destination`. Replacement values are copied using
- *     `structuredClone` to prevent accidental mutation of the
- *     original source data.
- *
- *  This function is intended for merging JSON-like data structures
- *  used in the `grunt-jsonfile` task system.
- *
- *  Important considerations:
- *
- *  - Only enumerable own properties of `source` are processed.
- *  - `destination` must be a plain object.
- *  - `source` must be a plain object.
- *  - Nested objects are merged recursively.
- *  - Arrays are merged by appending missing values rather than by
- *    simple concatenation.
- *  - Replacement values and values appended to arrays are cloned using
- *    `structuredClone`.
- *
- *  The merge implementation is designed to behave predictably for
- *  JSON-compatible data structures and has explicit handling for
- *  common edge cases such as nested merges, deletion semantics,
- *  appending to arrays, and structured cloning constraints.
+ *  Values are copied with `structuredClone`, so `source` stays unmodified;
+ *  values that cannot be cloned throw a `DataCloneError`.
  *
  *  @function module:grunt-jsonfile/tasks/jsonfile.mergeValues
  *  @param   {Object} destination - The target object that will receive merged values.
@@ -165,86 +172,26 @@ module.exports.setValues = function setValues( destination, source ) {
  *  @throws  {TypeError} If `destination` or `source` is not a plain object.
  */
 module.exports.mergeValues = function mergeValues( destination, source ) {
-  if (!utils.isPlainObject(destination)) {
-    throw new TypeError("mergeValues: destination must be a plain object.");
+  if ( ! utils.isPlainObject( destination )) {
+       throw new TypeError( "mergeValues: destination must be a plain object." );
   }
-
-  if (!utils.isPlainObject(source)) {
-    throw new TypeError("mergeValues: source must be a plain object.");
+  if ( ! utils.isPlainObject( source )) {
+       throw new TypeError( "mergeValues: source must be a plain object." );
   }
-
-  Object.keys(source).forEach((key) => {
-
-    const srcVal = source[key];
-    const dstVal = destination[key];
-
-    if ( srcVal === undefined ) {
-         delete destination[key];
-    }
-    else if (utils.isPlainObject(dstVal) && utils.isPlainObject(srcVal)) {
-         module.exports.mergeValues(dstVal, srcVal);
-    }
-    else if (Array.isArray(dstVal) && Array.isArray(srcVal)) {
-         // compare by reference first: clones never equal their originals
-         const missing = new Set(srcVal).difference(new Set(dstVal));
-         destination[key] = [...dstVal, ...structuredClone([...missing])];
-    }
-    else destination[key] = structuredClone(srcVal);
-  });
-
-  return destination;
+  return applyValues( destination, source, true );
 }
 
 /**
- *  Updates properties in `destination` using values from `source`.
+ *  Updates the values of `destination` with the values of `source`, in
+ *  place, and returns `destination`.
  *
- *  This function mutates `destination` in place and returns it.
- *  It is intended for applying updates to JSON-like data structures
- *  used in the `grunt-jsonfile` task system.
+ *  `update` follows the rules of `mergeValues`, but changes only the keys
+ *  that `destination` already has, at every level (#134, as up to
+ *  version 1.2.1): a key that only `source` has is ignored, and so is an
+ *  index beyond the end of an array or at a hole of it.
  *
- *  Unlike `mergeValues`, this function does **not concatenate arrays**
- *  and does not attempt structural merges beyond plain objects.
- *  Values from `source` replace values in `destination`, except when
- *  both values are plain objects, in which case the update is applied
- *  recursively.
- *
- *  Update rules:
- *
- *  1. If a property in `source` is `undefined`, the corresponding
- *     property is deleted from `destination`.
- *
- *  2. If both `destination[key]` and `source[key]` are plain objects,
- *     the objects are updated recursively.
- *
- *  3. If both `destination[key]` and `source[key]` are arrays,
- *     the update is applied element-wise:
- *       - `undefined` in `source` deletes the corresponding element
- *         in `destination`.
- *       - Existing elements are replaced by the corresponding `source`
- *         element.
- *       - New elements are appended if the index does not exist in
- *         `destination`.
- *
- *  4. In all other cases, the value from `source` replaces the value
- *     in `destination`.
- *
- *  To avoid reference sharing between different task executions,
- *  assigned values are copied using `structuredClone`. This ensures
- *  that `source` remains unmodified and that no references from
- *  `source` are reused in `destination`.
- *
- *  If `structuredClone` encounters values that cannot be cloned
- *  (e.g. functions, certain host objects, or unsupported structures),
- *  the underlying cloning operation will throw an exception.
- *
- *  Important considerations:
- *
- *  - Only enumerable own properties of `source` are processed.
- *  - `destination` must be a plain object.
- *  - `source` must be a plain object.
- *  - Nested plain objects are updated recursively.
- *  - Arrays are updated element-wise according to the rules above.
- *  - `destination` is mutated and returned.
+ *  Values are copied with `structuredClone`, so `source` stays unmodified;
+ *  values that cannot be cloned throw a `DataCloneError`.
  *
  *  @function module:grunt-jsonfile/tasks/jsonfile.updateValues
  *  @param   {Object} destination - The target object that will receive updated values.
@@ -254,48 +201,13 @@ module.exports.mergeValues = function mergeValues( destination, source ) {
  *  @throws  {TypeError} If `destination` or `source` is not a plain object.
  */
 module.exports.updateValues = function updateValues( destination, source ) {
-  if (!utils.isPlainObject(destination)) {
-    throw new TypeError("updateValues: destination must be a plain object.");
+  if ( ! utils.isPlainObject( destination )) {
+       throw new TypeError( "updateValues: destination must be a plain object." );
   }
-
-  if (!utils.isPlainObject(source)) {
-    throw new TypeError("updateValues: source must be a plain object.");
+  if ( ! utils.isPlainObject( source )) {
+       throw new TypeError( "updateValues: source must be a plain object." );
   }
-
-  Object.keys(source).forEach((key) => {
-    const srcVal = source[key];
-    const dstVal = destination[key];
-
-    if (srcVal === undefined) {
-      // Delete key if value is explicitly undefined
-      delete destination[key];
-    } 
-    else if (utils.isPlainObject(dstVal) && utils.isPlainObject(srcVal)) {
-      // Recursive update for nested objects
-      module.exports.updateValues(dstVal, srcVal);
-    } 
-    else if (Array.isArray(dstVal) && Array.isArray(srcVal)) {
-      // Index-based array update
-      const updatedArray = dstVal.slice(); // copy destination
-      srcVal.forEach((item, index) => {
-        if (item === undefined) {
-          // delete the element at index (skip it)
-          updatedArray[index] = undefined;
-        } else {
-          // replace or append
-          updatedArray[index] = structuredClone(item);
-        }
-      });
-      // Remove all undefined entries (deleted elements)
-      destination[key] = updatedArray.filter((el) => el !== undefined);
-    } 
-    else {
-      // Replace primitive / function / other
-      destination[key] = structuredClone(srcVal);
-    }
-  });
-
-  return destination;
+  return applyValues( destination, source, false );
 }
 
 /**
