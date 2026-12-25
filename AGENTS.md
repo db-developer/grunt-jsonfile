@@ -47,7 +47,7 @@ paths).
   `peerDependencies` stay. The plugin cannot write its own manifest with its
   own task, so the build tool `.config/tools/manifest.js` does it; the root
   `package.json` is the only manifest to maintain.
-- There are no runtime dependencies. `grunt` (`>=1.0.0`) is a peer
+- There are no runtime dependencies. `grunt` (`>=1.3.0`) is a peer
   dependency, open upwards, and also a devDependency for the tests and the
   build.
 - The root folder of this repository is an Obsidian vault (see
