@@ -209,6 +209,31 @@ them: the target finds only its own named templates.
 If the file of a named template does not exist, the task fails with an
 error that names the target, the template and the file.
 
+#### Grunt template strings
+
+Grunt expands template strings such as `<%= pkg.version %>` in the
+`Gruntfile.js` only: in a template object, in `set`, `merge` and
+`update`. The task reads a template file as plain JSON and writes its
+template strings unchanged. To put a value of the build into a file
+based on a template file, set it with `set`, `merge` or `update`:
+
+``` javascript
+const jsonfile = {
+  target1: {
+    template: { version: "<%= pkg.version %>" },
+    dest: "build/file.json"
+  },
+  target2: {
+    template: "config/template.json",
+    dest: "build/file.json",
+    set: { version: "<%= pkg.version %>" }
+  }
+};
+```
+
+Both targets write the version of `pkg`, even if
+`config/template.json` contains `"version": "<%= pkg.version %>"`.
+
 ------------------------------------------------------------------------
 
 ### defining templates inside a target

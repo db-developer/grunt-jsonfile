@@ -74,6 +74,8 @@ This file records every change that affects users of the package, including chan
 - With `--verbose`, the task names the properties of a target that it does
   not know, e.g. a typo such as `temlpate`, and also `src` and `files`, which
   it does not use (#137)
+- The README says where Grunt template strings such as `<%= pkg.version %>`
+  are expanded: in the `Gruntfile.js`, not in template files (#139)
 
 ### Fixed
 

@@ -142,6 +142,58 @@ describe( "10.01.readme.examples.spec.js", () => {
     });
   });
 
+  describe( "Testing the examples of 'Grunt template strings' (#139)", () => {
+    const constants = require( "./00.00.constants" );
+    let env;
+
+    // mocha waits for the hook, so no test runs before the test environment is resolved (#62)
+    before( async () => { env = await constants.env; });
+
+    // the example names config/template.json and build/file.json; the test uses files
+    // in src/test/tmp/ instead, and sets pkg.version, which the example takes from package.json
+    const template = "src/test/tmp/template139.json";
+    const dest     = "src/test/tmp/file139.json";
+
+    // runs a target of the example with the real grunt: grunt.config.process expands
+    // the template strings of the target as Grunt does for task.data
+    function process( jsonfile, target ) {
+      const previous = env.grunt.config.getRaw( "pkg" );
+      try {
+        env.grunt.config.set( "pkg", { version: "9.9.9" });
+        env.grunt.file.write( template, JSON.stringify({ version: "<%= pkg.version %>" }));
+        const data = env.grunt.config.process({ ...jsonfile[ target ], dest });
+        tasks.runTask( env.grunt, { target, data, options: () => ({ }) });
+        return env.grunt.file.readJSON( dest );
+      }
+      finally { env.grunt.config.set( "pkg", previous ); }
+    }
+
+    const jsonfile = {
+      target1: {
+        template: { version: "<%= pkg.version %>" },
+        dest: "build/file.json"
+      },
+      target2: {
+        template: "config/template.json",
+        dest: "build/file.json",
+        set: { version: "<%= pkg.version %>" }
+      }
+    };
+    // the example names config/template.json
+    jsonfile.target2.template = template;
+
+    it( "should expand a template string in the Gruntfile.js", () => {
+        expect( process( jsonfile, "target1" )).to.eql({ version: "9.9.9" });
+    });
+    it( "should expand a template string in 'set' and write it over the value of the template file", () => {
+        expect( process( jsonfile, "target2" )).to.eql({ version: "9.9.9" });
+    });
+    it( "should write a template string in a template file unchanged", () => {
+        const target3 = { ...jsonfile.target2, set: undefined };
+        expect( process({ target3 }, "target3" )).to.eql({ version: "<%= pkg.version %>" });
+    });
+  });
+
   describe( "Testing the examples of 'referencing templates'", () => {
     it( "should write the named template to every path in 'dest'", () => {
         const BUILD = "...some path";
