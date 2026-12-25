@@ -299,7 +299,8 @@ module.exports.getEOF = function getEOF( task ) {
  *       path (#102).
  *    3. If the template is a string, it is interpreted as a file path and
  *       loaded via `grunt.file.readJSON(...)`. The result is `null` if the
- *       file contains `null` (#114).
+ *       file contains `null` (#114). If the file does not exist, an error
+ *       names the target, the template and the file (#138).
  *    4. If the template is a plain object, it is returned as-is.
  *
  *  No deep cloning is performed. Objects stored in `options.templates`
@@ -312,7 +313,8 @@ module.exports.getEOF = function getEOF( task ) {
  *  @returns  {*} The resolved template: an object, the JSON content of the
  *                file, or `undefined` if there is no template with the given name.
  *  @throws   {TypeError} If an option has an invalid value (propagated from `getOptions`).
- *  @throws   {Error}     If `grunt.file.readJSON` fails (e.g. invalid path or
+ *  @throws   {Error}     If the file of the named template does not exist
+ *                        (#138), or if `grunt.file.readJSON` fails (e.g.
  *                        invalid JSON content).
  */
 module.exports.getTemplateReferenceFromOptions = function getTemplateReferenceFromOptions( grunt, task, templatename ) {
@@ -321,5 +323,10 @@ module.exports.getTemplateReferenceFromOptions = function getTemplateReferenceFr
   if ( ! Object.hasOwn( templates, templatename )) { return undefined; }
 
   const template = templates[ templatename ] ?? undefined;
-  return utils.isString( template ) ? grunt.file.readJSON( template ) : template;
+
+  if ( ! utils.isString( template )) { return template; }
+  if ( ! grunt.file.exists( template )) {
+       throw new Error( `Target '${ task.target }': named template '${ templatename }' names a file that does not exist: '${ template }'` );
+  }
+  return grunt.file.readJSON( template );
 }

@@ -126,6 +126,7 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
 
         const mockGrunt = {
           file: {
+            exists:   () => true,
             readJSON: (path) => {
               expect(path).to.be("path/to/file.json");
               return { loaded: true };
@@ -143,9 +144,32 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
     });
 
     it( "should return null if the file of the named template contains null (#114)", () => {
-        const grunt = { file: { readJSON: () => null }};
+        const grunt = { file: { exists: () => true, readJSON: () => null }};
         const task  = { options: () => ({ templates: { name: "null.json" }})};
         expect( jsonfile.getTemplateReferenceFromOptions( grunt, task, "name" )).to.be( null );
+    });
+
+    it( "should name the target, the template and the file if the file of a named template does not exist (#138)", () => {
+        const calls = [ ];
+        const grunt = { file: {
+          exists:   ( path ) => { calls.push([ "exists", path ]); return false; },
+          readJSON: ( path ) => { calls.push([ "read",   path ]); return { }; }
+        }};
+        const task  = { target: "target1", options: () => ({ templates: { tmpl1: "missing.json" }})};
+        expect(() => { jsonfile.getTemplateReferenceFromOptions( grunt, task, "tmpl1" ); }).to.throwException(( error ) => {
+          expect( error ).to.be.an( Error );
+          expect( error.message ).to.be( "Target 'target1': named template 'tmpl1' names a file that does not exist: 'missing.json'" );
+        });
+        expect( calls ).to.eql([[ "exists", "missing.json" ]]);
+    });
+
+    it( "should pass on the error of grunt if the file of a named template exists but cannot be read (#138)", () => {
+        const failure = new Error( "Unable to parse \"broken.json\" file" );
+        const grunt   = { file: { exists: () => true, readJSON: () => { throw failure; }}};
+        const task    = { target: "target1", options: () => ({ templates: { tmpl1: "broken.json" }})};
+        expect(() => { jsonfile.getTemplateReferenceFromOptions( grunt, task, "tmpl1" ); }).to.throwException(( error ) => {
+          expect( error ).to.be( failure );
+        });
     });
 
     it( "should throw if grunt.file.readJSON is missing when template is string", () => {
