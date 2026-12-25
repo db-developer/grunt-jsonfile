@@ -384,7 +384,8 @@ In `merge` and `update`, a key of the operand means:
 
 `update` changes only keys that the template has, `merge` also adds the
 others. `set` replaces values as a whole. JSON has no holes: a removed
-position of an array is written as `null`.
+position of an array is written as `null`. [docs/operands.md](docs/operands.md)
+explains the rules step by step, with examples.
 
 ------------------------------------------------------------------------
 
