@@ -323,8 +323,8 @@ const jsonfile = {
 ```
 
 The task checks the values before it reads or writes a file. An error names
-the place of the value, for example `Invalid option 'set.files[2]': expected
-a JSON value or a valid Date, got NaN`.
+the place of the value, for example `Invalid value for option 'set.files[2]':
+expected a JSON value or a valid Date, got NaN`.
 
 The task cannot recognize every unsupported value, because Grunt copies the
 configuration first: it turns symbols, `BigInt` and a `Map` into `{}`, and
@@ -359,8 +359,8 @@ const jsonfile = {
 
 The task checks all options and the target before it reads or writes a
 file. An error names the option and the value, for example
-`Invalid option 'set': expected false, null, undefined or a plain object,
-got 1`. Unknown options and target properties are ignored. To find a typo,
+`Invalid value for option 'set': expected false, null, undefined or a plain
+object, got 1`. Unknown options and target properties are ignored. To find a typo,
 run the task with `--verbose`: Grunt shows the options, and the task names
 the target properties it does not know, for example
 `Target 'target1': unknown properties are ignored: temlpate`. The file

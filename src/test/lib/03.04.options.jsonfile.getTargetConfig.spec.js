@@ -14,7 +14,7 @@ describe( "03.04.options.jsonfile.getTargetConfig.spec.js", () => {
   const fails     = ( data, path, expected, value ) => {
     expect(() => { getConfig( data ); }).to.throwException(( error ) => {
       expect( error ).to.be.a( TypeError );
-      expect( error.message ).to.be( `Invalid option '${ path }': expected ${ expected }, got ${ inspect( value )}` );
+      expect( error.message ).to.be( `Invalid value for option '${ path }': expected ${ expected }, got ${ inspect( value )}` );
     });
   };
 

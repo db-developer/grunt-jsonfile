@@ -27,6 +27,10 @@
 
 ### grunt-jsonfile/options/jsonfile.createOptionError(path, expected, value) ⇒ <code>TypeError</code>
 > Creates the error for an invalid value of an option or a target property.
+> 
+>  The message reads
+>  `Invalid value for option '<path>': expected <expected>, got <value>`:
+>  the option is valid, its value is not (#150).
 
 **Returns**: <code>TypeError</code> - The error; the caller throws it.  
 

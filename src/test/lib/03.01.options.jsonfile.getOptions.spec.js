@@ -133,7 +133,7 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
     const fails    = ( values, path, expected, value ) => {
       expect(() => { getValue( values ); }).to.throwException(( error ) => {
         expect( error ).to.be.a( TypeError );
-        expect( error.message ).to.be( `Invalid option '${ path }': expected ${ expected }, got ${ inspect( value )}` );
+        expect( error.message ).to.be( `Invalid value for option '${ path }': expected ${ expected }, got ${ inspect( value )}` );
       });
     };
 

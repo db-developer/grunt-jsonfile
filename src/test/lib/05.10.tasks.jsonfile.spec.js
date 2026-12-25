@@ -190,7 +190,7 @@ describe( "05.10.tasks.jsonfile.spec.js", () => {
       it( `should fail before it reads or writes a file if '${ path }' is invalid`, () => {
           const { calls, error } = run( options, data );
           expect( error ).to.be.a( TypeError );
-          expect( error.message ).to.contain( `Invalid option '${ path }'` );
+          expect( error.message ).to.contain( `Invalid value for option '${ path }'` );
           expect( calls ).to.eql([ ]);
       });
     });

@@ -68,6 +68,9 @@ This file records every change that affects users of the package, including chan
     Before, `update` replaced them
   - `set` removes a property that is `undefined`, so that `merge` and
     `update` no longer see it
+- The message for an invalid option value starts with
+  `Invalid value for option '<option>'` instead of
+  `Invalid option '<option>'`: the option is valid, its value is not (#150)
 - With `--verbose`, the task names the properties of a target that it does
   not know, e.g. a typo such as `temlpate`, and also `src` and `files`, which
   it does not use (#137)
