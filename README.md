@@ -621,4 +621,9 @@ Changes are classified as follows:
   the public interface unchanged; updates of `devDependencies`.
 - In doubt, a change is major.
 
+Breaking changes are announced: before a major release removes or changes a
+part of the public interface, a minor release marks it as deprecated, in
+this README and in the section "Deprecated" of the [CHANGELOG](CHANGELOG.md).
+Issues for a breaking change carry the label `breaking`.
+
 [\[TOP\]](#grunt-jsonfile) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
