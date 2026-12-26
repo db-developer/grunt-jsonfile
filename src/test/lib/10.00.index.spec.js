@@ -53,11 +53,10 @@ describe( "10.00.index.spec.js", () => {
     }
 
     // replaces 'runTask' of the tasks module while 'fn' runs
-    async function withRunTask( runTask, fn ) {
+    function withRunTask( runTask, fn ) {
       const original = require( "../../lib/tasks" ).runTask;
       require( "../../lib/tasks" ).runTask = runTask;
-      try     { return await fn(); }
-      finally { require( "../../lib/tasks" ).runTask = original; }
+      return Promise.resolve().then( fn ).finally(() => { require( "../../lib/tasks" ).runTask = original; });
     }
 
     // lets pending promise callbacks run
@@ -75,18 +74,22 @@ describe( "10.00.index.spec.js", () => {
             expect( error.message ).to.be( "createTaskFunction: missing parameter 'grunt'" );
           });
       });
-      it( `should use 'runTask' if 'run' is ${ value }`, async () => {
+      it( `should use 'runTask' if 'run' is ${ value }`, ( done ) => {
           const calls = [ ];
           const grunt = gruntstub();
           const t     = taskstub();
-          await withRunTask(( g, task ) => { calls.push({ grunt: g, task }); return Promise.resolve(); },
-                            () => {
-                              index.createTaskFunction( grunt, value ).call( t.task );
-                              return t.finished;
-                            });
-          expect( calls.length     ).to.be( 1      );
-          expect( calls[ 0 ].grunt ).to.be( grunt  );
-          expect( calls[ 0 ].task  ).to.be( t.task );
+          withRunTask(( g, task ) => { calls.push({ grunt: g, task }); return Promise.resolve(); },
+                      () => {
+                        index.createTaskFunction( grunt, value ).call( t.task );
+                        return t.finished;
+                      })
+            .then(() => {
+                    expect( calls.length     ).to.be( 1      );
+                    expect( calls[ 0 ].grunt ).to.be( grunt  );
+                    expect( calls[ 0 ].task  ).to.be( t.task );
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
       });
     });
     it( "should return a function", () => {
@@ -97,54 +100,74 @@ describe( "10.00.index.spec.js", () => {
         index.createTaskFunction( gruntstub(), deferredrun().run ).call( t.task );
         expect( t.calls.async ).to.be( 1 );
     });
-    it( "should pass 'grunt' and the task to 'run'", async () => {
+    it( "should pass 'grunt' and the task to 'run'", ( done ) => {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
         index.createTaskFunction( grunt, deferred.run ).call( t.task );
-        await tick();
-        expect( deferred.calls.length     ).to.be( 1      );
-        expect( deferred.calls[ 0 ].grunt ).to.be( grunt  );
-        expect( deferred.calls[ 0 ].task  ).to.be( t.task );
+        tick().then(() => {
+                expect( deferred.calls.length     ).to.be( 1      );
+                expect( deferred.calls[ 0 ].grunt ).to.be( grunt  );
+                expect( deferred.calls[ 0 ].task  ).to.be( t.task );
+                done();
+               })
+              .catch(( error ) => { done( error ); });
     });
-    it( "should not finish the task before 'run' has settled", async () => {
+    it( "should not finish the task before 'run' has settled", ( done ) => {
         const deferred = deferredrun();
         const t        = taskstub();
         index.createTaskFunction( gruntstub(), deferred.run ).call( t.task );
-        await tick();
-        expect( t.calls.done.length ).to.be( 0 );
-        deferred.resolve();
-        await t.finished;
-        expect( t.calls.done.length ).to.be( 1 );
+        tick().then(() => {
+                expect( t.calls.done.length ).to.be( 0 );
+                deferred.resolve();
+                return t.finished;
+               })
+              .then(() => {
+                expect( t.calls.done.length ).to.be( 1 );
+                done();
+               })
+              .catch(( error ) => { done( error ); });
     });
-    it( "should call 'done()' without arguments if 'run' resolves", async () => {
+    it( "should call 'done()' without arguments if 'run' resolves", ( done ) => {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
         index.createTaskFunction( grunt, deferred.run ).call( t.task );
         deferred.resolve( "some result" );
-        expect( await t.finished ).to.eql( [ ] );
-        expect( grunt.errors     ).to.eql( [ ] );
+        t.finished.then(( args ) => {
+                    expect( args         ).to.eql( [ ] );
+                    expect( grunt.errors ).to.eql( [ ] );
+                    done();
+                   })
+                  .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' rejects", async () => {
+    it( "should log the error and call 'done( false )' if 'run' rejects", ( done ) => {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
-        const error    = new Error( "run failed" );
+        const failure  = new Error( "run failed" );
         index.createTaskFunction( grunt, deferred.run ).call( t.task );
-        deferred.reject( error );
-        expect( await t.finished ).to.eql( [ false ] );
-        expect( grunt.errors     ).to.eql( [ error ] );
+        deferred.reject( failure );
+        t.finished.then(( args ) => {
+                    expect( args         ).to.eql( [ false   ] );
+                    expect( grunt.errors ).to.eql( [ failure ] );
+                    done();
+                   })
+                  .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' throws", async () => {
-        const grunt = gruntstub();
-        const t     = taskstub();
-        const error = new Error( "run failed" );
-        index.createTaskFunction( grunt, () => { throw error; }).call( t.task );
-        expect( await t.finished ).to.eql( [ false ] );
-        expect( grunt.errors     ).to.eql( [ error ] );
+    it( "should log the error and call 'done( false )' if 'run' throws", ( done ) => {
+        const grunt   = gruntstub();
+        const t       = taskstub();
+        const failure = new Error( "run failed" );
+        index.createTaskFunction( grunt, () => { throw failure; }).call( t.task );
+        t.finished.then(( args ) => {
+                    expect( args         ).to.eql( [ false   ] );
+                    expect( grunt.errors ).to.eql( [ failure ] );
+                    done();
+                   })
+                  .catch(( error ) => { done( error ); });
     });
-    it( "should register a task function created by 'createTaskFunction'", async () => {
+    it( "should register a task function created by 'createTaskFunction'", ( done ) => {
         let   callArgs;
         const grunt = gruntstub();
         grunt.registerMultiTask = ( ...args ) => { callArgs = args; };
@@ -154,7 +177,11 @@ describe( "10.00.index.spec.js", () => {
         callArgs[ 2 ].call( t.task );
         expect( t.calls.async ).to.be( 1 );
         // the stubs provide neither grunt API nor task options, so the real 'runTask' fails
-        expect( await t.finished ).to.eql( [ false ] );
+        t.finished.then(( args ) => {
+                    expect( args ).to.eql( [ false ] );
+                    done();
+                   })
+                  .catch(( error ) => { done( error ); });
     });
   });
 

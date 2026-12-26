@@ -47,12 +47,15 @@ describe( "00.11.config.rollup.spec.js", () => {
         expect( loaded.options ).to.have.length( 1 );
         expect( loaded.warnings.count ).to.be( 0 );
     });
-    it( "should reject if the configuration file does not exist", async () => {
-        let error = undefined;
-        try         { await loadConfigFile( path.resolve( ".config/rollup/missing.config.cjs" ), {}); }
-        catch ( e ) { error = e; }
-        expect( error ).to.be.an( Error );
-        expect( error.message ).to.contain( "missing.config.cjs" );
+    it( "should reject if the configuration file does not exist", ( done ) => {
+        loadConfigFile( path.resolve( ".config/rollup/missing.config.cjs" ), {})
+          .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                ( error ) => {
+                  expect( error ).to.be.an( Error );
+                  expect( error.message ).to.contain( "missing.config.cjs" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
     it( "should bundle src/lib/index.js and keep the Node.js modules external", () => {
         const bundle = loaded.options[ 0 ];
