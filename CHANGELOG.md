@@ -83,6 +83,9 @@ This file records every change that affects users of the package, including chan
 - `lib/index.js` is no longer minified and no longer contains an inline
   source map: the code in `node_modules` is readable, with its doc comments,
   and the file is smaller (#152)
+- `homepage` in `package.json` is
+  `https://www.slashlib.org/grunt-jsonfile`, as in all db-developer Grunt
+  plugins (#143)
 
 ### Fixed
 
