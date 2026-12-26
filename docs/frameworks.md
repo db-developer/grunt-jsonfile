@@ -56,6 +56,12 @@ Lets Rollup bundle the CommonJS sources.
 Runs Rollup from Grunt (task `call_rollup`) with the configuration file
 `.config/rollup/rollup.config.cjs`.
 
+### [grunt-check-outdated](https://github.com/db-developer/grunt-check-outdated)
+
+Fails if a dependency is outdated (task `check_outdated`). It is the first
+step of `npx grunt test`, see
+[Tests fail on outdated dependencies](grunt.md#tests-fail-on-outdated-dependencies).
+
 ### [grunt-jsdoc2md](https://github.com/db-developer/grunt-jsdoc2md)
 
 Generates the API documentation in `docs/` from the JSDoc comments of
@@ -69,4 +75,4 @@ Please file an issue on
 
 [\[TOP\]](#frameworks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-16 09:49 -->
+<!-- template version: 2026-12-23 16:10 -->
