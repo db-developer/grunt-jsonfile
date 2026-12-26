@@ -86,6 +86,9 @@ This file records every change that affects users of the package, including chan
 - `homepage` in `package.json` is
   `https://www.slashlib.org/grunt-jsonfile`, as in all db-developer Grunt
   plugins (#143)
+- The README, section "versioning", states that a breaking change is
+  announced as deprecated in a minor release before the major release that
+  makes it, and that its issue carries the label `breaking` (#160)
 
 ### Fixed
 
