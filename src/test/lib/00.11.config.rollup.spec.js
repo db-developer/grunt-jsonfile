@@ -2,7 +2,8 @@
  *  © 2026, slashlib.org.
  *
  *  Tests of the build configuration: the task 'call_rollup' and the Rollup
- *  configuration file it loads (#65).
+ *  configuration file it loads (#65). The bundle is neither minified nor
+ *  has a source map (#152).
  */
 const fs      = require( "fs"        );
 const path    = require( "path"      );
@@ -59,18 +60,18 @@ describe( "00.11.config.rollup.spec.js", () => {
         expect( bundle.external ).to.eql([ "fs",      "os",      "path",      "util",
                                            "node:fs", "node:os", "node:path", "node:util" ]);
     });
-    it( "should use the plugins commonjs and terser", () => {
+    it( "should use the plugin commonjs only (#152)", () => {
         // loadConfigFile adds the plugin "stdin" of Rollup's command line itself
         const names = loaded.options[ 0 ].plugins.map(( plugin ) => plugin.name )
                                                  .filter(( name ) => name !== "stdin" );
-        expect( names ).to.eql([ "commonjs", "terser" ]);
+        expect( names ).to.eql([ "commonjs" ]);
     });
-    it( "should write build/lib/index.js as CommonJS with an inline source map", () => {
+    it( "should write build/lib/index.js as CommonJS without a source map (#152)", () => {
         const output = loaded.options[ 0 ].output;
         expect( output ).to.have.length( 1 );
         expect( output[ 0 ].file      ).to.be( "build/lib/index.js" );
         expect( output[ 0 ].format    ).to.be( "cjs"    );
-        expect( output[ 0 ].sourcemap ).to.be( "inline" );
+        expect( output[ 0 ].sourcemap ).to.be( undefined );
     });
   });
 });

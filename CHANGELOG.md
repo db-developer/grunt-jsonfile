@@ -80,6 +80,9 @@ This file records every change that affects users of the package, including chan
   `grunt >=1.3.0`, before: `>=1.0.0`). On Node.js 24, older versions report
   `nodeUtil.isError is not a function` instead of the reason, e.g. for a
   template file that is not valid JSON (#135)
+- `lib/index.js` is no longer minified and no longer contains an inline
+  source map: the code in `node_modules` is readable, with its doc comments,
+  and the file is smaller (#152)
 
 ### Fixed
 
