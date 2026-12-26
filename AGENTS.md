@@ -27,10 +27,11 @@ paths).
   - `src/tasks/tasks.js`: the Grunt entry point. It delegates to `src/lib/`.
   - `src/lib/`: the internal implementation (task registration, options,
     reading templates and changing their values, utilities).
-- Tests live in `src/test/lib/`. There are no templates in
-  `src/test/templates/` at the moment; the tests define their templates
-  inline in `src/test/lib/00.00.constants.js`. The task tests write their
-  output files into `src/test/tmp/`.
+- Tests live in `src/test/lib/`; they define their templates inline in
+  `src/test/lib/00.00.constants.js`. The task tests write their output
+  files into `src/test/tmp/`. The tests of the packed plugin live in
+  `src/test/package/`, with their empty project in
+  `src/test/templates/package/` (one target per README example).
 - `.config/grunt/jsonfile.js` is a test configuration: the test helper
   `src/test/lib/00.00.constants.js` registers its own `jsonfile` task and
   runs it with this configuration (target `target1`) to get a real Grunt
@@ -60,8 +61,9 @@ Node.js 24 or later is required.
 
 - `npx grunt test`: `check_outdated`, ESLint, `clean` (removes `build/`,
   `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz`), `mkdir` (`build/`,
-  `dist/`, `src/test/tmp/`), `copy:test`, then `nyc_mocha` on
-  `src/test/**/*.spec.js`; the thresholds apply per file. It is the one test
+  `dist/`, `src/test/tmp/`), `copy:test`, then
+  `nyc_mocha:test_and_coverage` on `src/test/lib/**/*.spec.js`; the
+  thresholds apply per file. It is the one test
   run, with lint and coverage (see `docs/grunt.md`, "One test run with lint
   and coverage").
 - `npx grunt build`: ESLint, cleans `build/`, `mkdir`, copies, `manifest`
@@ -71,6 +73,11 @@ Node.js 24 or later is required.
 - `npx grunt dist`: `clean:dist` removes `dist/*.tgz`, then `call_npm:pack`
   runs `npm pack ./build --pack-destination ./dist`. Run `build` first: it
   creates `dist/`, which `npm pack` does not create.
+- `npx grunt test_package`: runs `dist`, installs the `.tgz` with the
+  current and with the lowest supported `grunt` into
+  `src/test/tmp/package/current/` and `.../lowest/`, and runs the tests in
+  `src/test/package/` there (see `docs/grunt.md`, "Testing"). Run `build`
+  first. It needs network access. The CI and the release workflow run it.
 
 ## Testing Guidelines
 
