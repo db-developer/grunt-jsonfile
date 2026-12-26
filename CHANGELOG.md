@@ -88,7 +88,9 @@ This file records every change that affects users of the package, including chan
   plugins (#143)
 - The README, section "versioning", states that a breaking change is
   announced as deprecated in a minor release before the major release that
-  makes it, and that its issue carries the label `breaking` (#160)
+  makes it, and that its issue carries the label `breaking` (#160). The rule
+  applies to breaking changes after 4.0.0; the breaking changes of this
+  version were not announced before (#196)
 
 ### Fixed
 
