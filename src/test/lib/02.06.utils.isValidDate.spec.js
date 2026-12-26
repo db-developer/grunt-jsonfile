@@ -9,7 +9,9 @@ describe( "02.06.utils.isValidDate.spec.js", () => {
 
   describe( "Testing exports of module 'lib/utils'", () => {
     it( "Function 'isValidDate' should exist", () => {
-        expect( utils.isValidDate ).to.be.a( "function" );
+        expect( utils.isValidDate ).not.to.be( undefined  );
+        expect( utils.isValidDate ).not.to.be( null       );
+        expect( utils.isValidDate ).to.be.a(   "function" );
     });
   });
 

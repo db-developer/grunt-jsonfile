@@ -9,7 +9,9 @@ describe( "02.05.utils.isJSONPrimitive.spec.js", () => {
 
   describe( "Testing exports of module 'lib/utils'", () => {
     it( "Function 'isJSONPrimitive' should exist", () => {
-        expect( utils.isJSONPrimitive ).to.be.a( "function" );
+        expect( utils.isJSONPrimitive ).not.to.be( undefined  );
+        expect( utils.isJSONPrimitive ).not.to.be( null       );
+        expect( utils.isJSONPrimitive ).to.be.a(   "function" );
     });
   });
 

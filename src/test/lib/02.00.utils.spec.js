@@ -24,5 +24,20 @@ describe( "02.00.utils.spec.js", () => {
         expect( utils.isString      ).not.to.be( null       );
         expect( utils.isString      ).to.be.a(   "function" );
     });
+    it( "Function 'isNonEmptyString' should exist", () => {
+        expect( utils.isNonEmptyString ).not.to.be( undefined  );
+        expect( utils.isNonEmptyString ).not.to.be( null       );
+        expect( utils.isNonEmptyString ).to.be.a(   "function" );
+    });
+    it( "Function 'isJSONPrimitive' should exist", () => {
+        expect( utils.isJSONPrimitive  ).not.to.be( undefined  );
+        expect( utils.isJSONPrimitive  ).not.to.be( null       );
+        expect( utils.isJSONPrimitive  ).to.be.a(   "function" );
+    });
+    it( "Function 'isValidDate' should exist", () => {
+        expect( utils.isValidDate      ).not.to.be( undefined  );
+        expect( utils.isValidDate      ).not.to.be( null       );
+        expect( utils.isValidDate      ).to.be.a(   "function" );
+    });
   });
 });
