@@ -1,4 +1,5 @@
-# API Index #
+# API Index
+
 ## Modules
 
 * [grunt-jsonfile](api.md/index.md#module_grunt-jsonfile)
