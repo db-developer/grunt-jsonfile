@@ -27,7 +27,9 @@ describe( "03.05.options.jsonfile.validateJSONValue.spec.js", () => {
 
   describe( "Testing exports of module 'options/jsonfile'", () => {
     it( "Function 'validateJSONValue' should exist", () => {
-        expect( jsonfile.validateJSONValue ).to.be.a( "function" );
+        expect( jsonfile.validateJSONValue ).not.to.be( undefined  );
+        expect( jsonfile.validateJSONValue ).not.to.be( null       );
+        expect( jsonfile.validateJSONValue ).to.be.a(   "function" );
     });
   });
 
