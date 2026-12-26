@@ -2,8 +2,10 @@
 # Runs when a GitHub release is published. It fails when the version in
 # package.json does not match the release tag, or when this version is
 # already on npm. It then runs the tests (including check_outdated, ESLint
-# and the 100 % coverage thresholds) and the build, packs build/ into dist/
-# and publishes exactly this package to npm.
+# and the 100 % coverage thresholds) and the build, packs build/ into dist/,
+# tests the packed plugin in an empty project, with the current and with the
+# lowest supported version of grunt (grunt test_package), and publishes
+# exactly this package to npm.
 
 name: Release
 
@@ -52,8 +54,8 @@ jobs:
       - name: Build
         run: npx grunt build
 
-      - name: Pack build/ into dist/
-        run: npx grunt dist
+      - name: Pack build/ into dist/ and test the packed plugin
+        run: npx grunt test_package
 
       - name: Publish to npm
         run: |

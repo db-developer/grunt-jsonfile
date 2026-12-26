@@ -24,11 +24,12 @@ the Grunt tasks of the same name.
 
 | Task | Steps | Result |
 | --- | --- | --- |
-| `test` | `check_outdated`, `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/` |
+| `test` | `check_outdated`, `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha:test_and_coverage` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/` |
 | `docs` | `eslint`, `jsdoc2md` | API documentation of `src/lib/` in `docs/api.md/`, with the index `docs/api.index.md` |
 | `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `manifest`, `rollup_build` | Package root `build/`: bundled entry module, `tasks/`, `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a `package.json` without `scripts` and `devDependencies` |
 | `dist` | `clean:dist`, `call_npm:pack` | `dist/grunt-jsonfile-<version>.tgz`; run `build` first |
-| `all` | `test`, `docs`, `build`, `dist` | Everything above; also the default task (`npx grunt`) |
+| `test_package` | `dist`, `clean:package`, `call_npm:current`, `call_npm:lowest`, `nyc_mocha:package` | Packs `build/` and tests the packed plugin in an empty project, with the current and with the lowest supported version of `grunt` (see [Testing](#testing)); run `build` first |
+| `all` | `test`, `docs`, `build`, `test_package` | Everything above; also the default task (`npx grunt`) |
 
 ## Testing
 
@@ -41,10 +42,33 @@ Run them with `npx grunt test`. The coverage thresholds are 100 % for
 lines, statements, functions and branches, per file. The report is written
 to `dist/coverage/`.
 
+The tests load `src/`, not the packed package. `npx grunt test_package`
+(after `npx grunt build`) tests the package that npm gets: it packs
+`build/` into `dist/` and installs the `.tgz` twice into an empty project
+below `src/test/tmp/package/`:
+
+- `current`: with the version of `grunt` that this project installs
+  (`package-lock.json`);
+- `lowest`: with the lowest version that `peerDependencies` allows.
+
+The tests in `src/test/package/` first check that the plugin is installed
+with `tasks/tasks.js` and `lib/index.js`, and that `grunt` resolves inside
+the empty project in the expected version. Then they run the plugin there
+through Grunt, with the targets of `src/test/templates/package/Gruntfile.js`:
+
+- every example of the README, section "usage", with the file it writes;
+- a target with an invalid value and a target that does not exist.
+
+The targets that must fail also check the message. The CI and the release
+workflow run `test_package` after the build; a release publishes exactly
+the tested `.tgz`. The test file is numbered `90.01` and runs only with
+`npx grunt test_package`.
+
 ### Examples in the README
 
 All tests live in `src/test/`, the tests of the README examples as well
-(`src/test/lib/10.01.readme.examples.spec.js`):
+(`src/test/lib/10.01.readme.examples.spec.js`, and for the packed plugin
+`src/test/package/90.01.package.spec.js`):
 
 - An example starts as a test. The README takes over only examples whose
   test passes.
