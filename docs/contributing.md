@@ -43,7 +43,9 @@ before making a change.
 3. Make sure that `npx grunt test` passes fully (with linting and coverage
    included, see [Grunt tasks](grunt.md#one-test-run-with-lint-and-coverage)).
    Name new test files as described in [Grunt tasks](grunt.md#testing).
-4. If the issue says so (section "Changelog"), add an entry to `CHANGELOG.md` that references the issue.
+4. The project owner decides whether a change gets an entry in
+   `CHANGELOG.md`. Add one only if the project owner asks for it in the
+   issue, and reference the issue in it.
 5. Update `README.md` if the change affects the public interface of the
    package, e.g. its task options or target properties.
 6. Leave the version alone: the project owner sets the version, merges
@@ -57,4 +59,4 @@ typo? Please file an issue on
 
 [\[TOP\]](#contributing-guidelines) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-24 17:33 -->
+<!-- template version: 2026-12-26 18:47 -->
