@@ -615,10 +615,13 @@ Changes are classified as follows:
   raising the minimum Node.js or Grunt version (the lower bound of the
   peer dependency).
 - **Minor:** new options or target properties, additional accepted values
-  for an option; marking an option as deprecated without removing it.
-- **Patch:** bug fixes that restore documented behavior; documentation;
-  internal changes in `src/lib/` and changes to build and tests that leave
-  the public interface unchanged; updates of `devDependencies`.
+  for an option; marking an option as deprecated without removing it; bug
+  fixes that restore documented behavior but can make a run fail that
+  succeeded by mistake before; the CHANGELOG names them.
+- **Patch:** bug fixes that restore documented behavior, unless they can
+  make a passing run fail (see Minor); documentation; internal changes in
+  `src/lib/` and changes to build and tests that leave the public
+  interface unchanged; updates of `devDependencies`.
 - In doubt, a change is major.
 
 Breaking changes are announced: before a major release removes or changes a
