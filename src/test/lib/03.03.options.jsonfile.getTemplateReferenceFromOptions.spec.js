@@ -32,12 +32,12 @@ describe( "03.03.options.jsonfile.getTemplateReferenceFromOptions.spec.js", () =
 
     it( "should resolve template name that points to JSON file", () => {
         const result = jsonfile.getTemplateReferenceFromOptions( env.grunt, env.task, "one" );
-        expect( JSON.stringify(result) === JSON.stringify(env.grunt.file.readJSON("package.json"))).to.be.ok();
+        expect( result ).to.eql( env.grunt.file.readJSON( "package.json" ));
     });
 
     it( "should resolve template name that points to object literal", () => {
         const result = jsonfile.getTemplateReferenceFromOptions( env.grunt, env.task, "two" );
-        expect( JSON.stringify(result) === JSON.stringify(options.templates.two)).to.be.ok();
+        expect( result ).to.eql( options.templates.two );
     });
   });
 

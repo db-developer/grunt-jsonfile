@@ -103,13 +103,15 @@ describe( "05.04.tasks.jsonfile.updateValues.spec.js", () => {
         const destination = { hurz: "test" };
         const source      = { hurz: new String( "fun" ) };
         jsonfile.updateValues( destination, source );
-        expect( JSON.stringify( destination )).to.be( JSON.stringify( source ));
+        expect( destination.hurz ).to.be.a( String ); // 'eql' does not compare the types of objects
+        expect( destination      ).to.eql( source );
     });
     it( "should replace a string with a Date", () => {
         const destination = { hurz: "test" };
         const source      = { hurz: new Date( 0 ) };
         jsonfile.updateValues( destination, source );
-        expect( JSON.stringify( destination )).to.be( JSON.stringify( source ));
+        expect( destination.hurz ).to.be.a( Date ); // 'eql' does not compare the types of objects
+        expect( destination      ).to.eql( source );
     });
   });
 

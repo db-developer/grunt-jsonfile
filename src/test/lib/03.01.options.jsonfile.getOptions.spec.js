@@ -30,7 +30,7 @@ describe( "03.01.options.jsonfile.getOptions.spec.js", () => {
     it( "should be callable with argument 'task'", () => {
         expect(() => { jsonfile.getOptions( env.task ); }).not.to.throwException();
         // console.log( jsonfile.getOptions( env.task ));
-        expect( JSON.stringify( jsonfile.getOptions( env.task )) === JSON.stringify( options )).to.be.ok();
+        expect( jsonfile.getOptions( env.task )).to.eql( options );
     });
   });
   describe( "Testing function 'getOptions' of module 'options/jsonfile' (mocked)", () => {

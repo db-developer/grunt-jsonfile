@@ -23,27 +23,27 @@ describe( "05.01.tasks.jsonfile.getTemplate.spec.js", () => {
     it( "should be callable without arguments", () => {
         expect(() => { jsonfile.getTemplate(); }).not.to.throwException();
         const result = jsonfile.getTemplate();
-        expect( JSON.stringify( result ) === JSON.stringify({})).to.be.ok();
+        expect( result ).to.eql({ });
     });
     it( "should be callable with arguments and 'targetconfig' { }", () => {
         const targetconfig = { };
         expect(() => { jsonfile.getTemplate( env.grunt, env.task, targetconfig ); }).not.to.throwException();
         const result = jsonfile.getTemplate( env.grunt, env.task, targetconfig );
-        expect( JSON.stringify( result ) === JSON.stringify({})).to.be.ok();
+        expect( result ).to.eql({ });
     });
     it( "should be callable with arguments and 'targetconfig' { template: { test = 'value' }}", () => {
         const template      = { test: 'value' };
         const targetconfig  = { template };
         expect(() => { jsonfile.getTemplate( env.grunt, env.task, targetconfig ); }).not.to.throwException();
         const result = jsonfile.getTemplate( env.grunt, env.task, targetconfig );
-        expect( JSON.stringify( result ) === JSON.stringify( template )).to.be.ok();
+        expect( result ).to.eql( template );
     });
     it( "should be callable with arguments and 'targetconfig' { template: 'package.json' }", () => {
         const template      = "package.json";
         const targetconfig  = { template };
         expect(() => { jsonfile.getTemplate( env.grunt, env.task, targetconfig ); }).not.to.throwException();
         const result = jsonfile.getTemplate( env.grunt, env.task, targetconfig );
-        expect( JSON.stringify( result ) === JSON.stringify( env.grunt.file.readJSON( template ) )).to.be.ok();
+        expect( result ).to.eql( env.grunt.file.readJSON( template ));
     });
     it( "should be callable with arguments and 'targetconfig' { template: 'one' }", () => {
         const template      = "one";
@@ -52,7 +52,7 @@ describe( "05.01.tasks.jsonfile.getTemplate.spec.js", () => {
           jsonfile.getTemplate( env.grunt, env.task, targetconfig );
         }).not.to.throwException(/* ( error ) => { console.log( "===>", error )} */);
         const result = jsonfile.getTemplate( env.grunt, env.task, targetconfig );
-        expect( JSON.stringify( result ) === JSON.stringify( env.grunt.file.readJSON( "package.json" ) )).to.be.ok();
+        expect( result ).to.eql( env.grunt.file.readJSON( "package.json" ));
     });
     it( "should return the content of a named template file, whatever JSON it holds (#101)", () => {
         const content = [ 1, 2 ];
