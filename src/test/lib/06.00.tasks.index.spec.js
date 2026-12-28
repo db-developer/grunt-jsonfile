@@ -1,5 +1,5 @@
 /**
- *  © 2020, slashlib.org.
+ *  © 2020, db-developer.
  */
 const expect = require( "expect.js" );
 

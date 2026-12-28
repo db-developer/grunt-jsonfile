@@ -1,5 +1,5 @@
 /**
- *  © 2020, slashlib.org.
+ *  © 2020, db-developer.
  *
  *  Initial tests - to be run in advance to any other test.
  *
