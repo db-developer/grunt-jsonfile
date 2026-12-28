@@ -1,5 +1,5 @@
 /**
- *  © 2026, slashlib.org.
+ *  © 2026, db-developer.
  *
  *  Tests of the examples in README.md, section "usage" (#111). An example is
  *  written and tested here first; the README takes over only examples whose

@@ -1,5 +1,5 @@
 /**
- *  © 2026, slashlib.org.
+ *  © 2026, db-developer.
  *
  *  Tests of the build configuration: the task 'call_rollup' and the Rollup
  *  configuration file it loads (#65). The bundle is neither minified nor

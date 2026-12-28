@@ -1,5 +1,5 @@
 /**
- *  © 2026, slashlib.org.
+ *  © 2026, db-developer.
  */
 const os     = require( "os"        );
 const path   = require( "path"      );
