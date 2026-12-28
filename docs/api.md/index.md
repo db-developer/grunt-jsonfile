@@ -24,7 +24,10 @@
 >  The created function marks itself as asynchronous with `this.async()`
 >  and finishes the task only after `run` has settled, whether `run`
 >  returns a value, a Promise or throws: with `done()` if it succeeds,
->  with `done( false )` after logging the error if it fails.
+>  with `done( error )` if it fails. Grunt then reports the message of the
+>  error and, with `--stack`, its stack trace (#215). A value that is no
+>  Error is wrapped in one, because Grunt would take e.g.
+>  `done( undefined )` for a success.
 
 **Returns**: <code>function</code> - The task function; Grunt calls it with the task as `this`.  
 **Throws**:
@@ -46,7 +49,7 @@
 >  Attaches a multitask to the provided Grunt instance using the
 >  configured task name and description from the constants module.
 >  The task function comes from `createTaskFunction`: it delegates to
->  `tasks.runTask`; a failed run is logged and fails the task.
+>  `tasks.runTask`; a failed run fails the task with its error.
 
 
 | Param | Type | Description |
