@@ -61,6 +61,7 @@ Main capabilities:
   - [Obsidian vault and its plugins](docs/obsidian.md)
   - [Design decisions and why the project deviates from common
     practice](docs/design-decisions.md)
+  - [Roadmap: goal, planned releases, known limits and ideas](docs/roadmap.md)
   - [API of package grunt-jsonfile](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)\
