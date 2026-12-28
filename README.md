@@ -122,6 +122,10 @@ grunt jsonfile
 The task can be integrated into larger build pipelines or chained with
 other Grunt tasks.
 
+If the task fails, Grunt shows the message of the error. To see where the
+error occurred, run the task with the Grunt option `--stack`: it prints the
+stack trace of the error.
+
 ------------------------------------------------------------------------
 
 ## usage

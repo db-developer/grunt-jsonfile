@@ -30,7 +30,10 @@ const MSG_GRUNT_EXPECTED = "createTaskFunction: missing parameter 'grunt'";
  *  The created function marks itself as asynchronous with `this.async()`
  *  and finishes the task only after `run` has settled, whether `run`
  *  returns a value, a Promise or throws: with `done()` if it succeeds,
- *  with `done( false )` after logging the error if it fails.
+ *  with `done( error )` if it fails. Grunt then reports the message of the
+ *  error and, with `--stack`, its stack trace (#215). A value that is no
+ *  Error is wrapped in one, because Grunt would take e.g.
+ *  `done( undefined )` for a success.
  *
  *  @function module:grunt-jsonfile.createTaskFunction
  *  @param    {grunt}    grunt - The Grunt instance passed to `run`.
@@ -46,7 +49,7 @@ module.exports.createTaskFunction = function createTaskFunction( grunt, run ) {
     const runner = run ?? tasks.runTask;
     Promise.resolve().then(() => runner( grunt, task ))
                      .then((       ) => { done(); },
-                           ( error ) => { grunt.log.error( error ); done( false ); });
+                           ( error ) => { done( error instanceof Error ? error : new Error( String( error ))); });
   };
 }
 
@@ -56,7 +59,7 @@ module.exports.createTaskFunction = function createTaskFunction( grunt, run ) {
  *  Attaches a multitask to the provided Grunt instance using the
  *  configured task name and description from the constants module.
  *  The task function comes from `createTaskFunction`: it delegates to
- *  `tasks.runTask`; a failed run is logged and fails the task.
+ *  `tasks.runTask`; a failed run fails the task with its error.
  *
  *  @function module:grunt-jsonfile.registerMultiTask
  *  @param    {grunt} grunt - The Grunt instance used to register the multitask.

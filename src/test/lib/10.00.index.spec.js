@@ -141,7 +141,7 @@ describe( "10.00.index.spec.js", () => {
                    })
                   .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' rejects", ( done ) => {
+    it( "should pass the error to 'done' without logging it if 'run' rejects (#215)", ( done ) => {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -149,23 +149,40 @@ describe( "10.00.index.spec.js", () => {
         index.createTaskFunction( grunt, deferred.run ).call( t.task );
         deferred.reject( failure );
         t.finished.then(( args ) => {
-                    expect( args         ).to.eql( [ false   ] );
-                    expect( grunt.errors ).to.eql( [ failure ] );
+                    expect( args.length  ).to.be( 1       );
+                    expect( args[ 0 ]    ).to.be( failure );
+                    expect( grunt.errors ).to.eql( [ ] ); // Grunt reports the error
                     done();
                    })
                   .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' throws", ( done ) => {
+    it( "should pass the error to 'done' without logging it if 'run' throws (#215)", ( done ) => {
         const grunt   = gruntstub();
         const t       = taskstub();
         const failure = new Error( "run failed" );
         index.createTaskFunction( grunt, () => { throw failure; }).call( t.task );
         t.finished.then(( args ) => {
-                    expect( args         ).to.eql( [ false   ] );
-                    expect( grunt.errors ).to.eql( [ failure ] );
+                    expect( args.length  ).to.be( 1       );
+                    expect( args[ 0 ]    ).to.be( failure );
+                    expect( grunt.errors ).to.eql( [ ] ); // Grunt reports the error
                     done();
                    })
                   .catch(( error ) => { done( error ); });
+    });
+    [ undefined, null, false, "run failed" ].forEach(( value ) => {
+      it( `should pass an Error to 'done' if 'run' rejects with ${ JSON.stringify( value )} (#215)`, ( done ) => {
+          const deferred = deferredrun();
+          const t        = taskstub();
+          index.createTaskFunction( gruntstub(), deferred.run ).call( t.task );
+          deferred.reject( value );
+          t.finished.then(( args ) => {
+                      expect( args.length       ).to.be( 1 );
+                      expect( args[ 0 ]         ).to.be.an( Error );
+                      expect( args[ 0 ].message ).to.be( String( value ));
+                      done();
+                     })
+                    .catch(( error ) => { done( error ); });
+      });
     });
     it( "should register a task function created by 'createTaskFunction'", ( done ) => {
         let   callArgs;
@@ -178,7 +195,8 @@ describe( "10.00.index.spec.js", () => {
         expect( t.calls.async ).to.be( 1 );
         // the stubs provide neither grunt API nor task options, so the real 'runTask' fails
         t.finished.then(( args ) => {
-                    expect( args ).to.eql( [ false ] );
+                    expect( args.length ).to.be( 1 );
+                    expect( args[ 0 ]   ).to.be.an( Error );
                     done();
                    })
                   .catch(( error ) => { done( error ); });
