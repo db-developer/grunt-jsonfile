@@ -104,7 +104,8 @@ above; the files are not renamed:
   `runTask` and `06.00` for the `index.js` of the folder, instead of `30`
   to `39`;
 - `10.00`: the entry module `src/lib/index.js`, instead of `90.00`;
-  `10.01`: the examples of the README;
+  `10.01`: the examples of the README; `10.02`: compares them with the
+  README;
 - `90.01`: the packed plugin, in `src/test/package/`; it runs only with
   `npx grunt test_package`.
 
@@ -120,6 +121,9 @@ All tests live in `src/test/`, the tests of the README examples as well
 - The test runs the example with nothing but the options it shows, so a
   missing default is noticed. If the example leaves out something it needs
   (e.g. a target), the test adds it and says so in a comment.
+- `src/test/lib/10.02.readme.spec.js` compares every code block of the
+  README with these tested copies. It fails if only one side was changed,
+  and if a new block has neither a copy nor an exception with a reason.
 
 There is no tool that reads the examples from the README and runs them: it
 would have to be tested itself.
