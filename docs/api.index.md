@@ -41,5 +41,6 @@
     * [.isNonEmptyString(value)](api.md/utils.md#module_grunt-jsonfile/utils.isNonEmptyString) ⇒ <code>boolean</code>
     * [.isJSONPrimitive(value)](api.md/utils.md#module_grunt-jsonfile/utils.isJSONPrimitive) ⇒ <code>boolean</code>
     * [.isValidDate(value)](api.md/utils.md#module_grunt-jsonfile/utils.isValidDate) ⇒ <code>boolean</code>
+    * [.setOwnValue(target, key, value)](api.md/utils.md#module_grunt-jsonfile/utils.setOwnValue) ⇒ <code>undefined</code>
 
 <!-- markdownlint-disable-file -->

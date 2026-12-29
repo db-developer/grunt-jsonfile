@@ -173,4 +173,25 @@ describe( "05.04.tasks.jsonfile.updateValues.spec.js", () => {
         expect( jsonfile.updateValues({ }, { a: () => 3 })).to.eql({ });
     });
   });
+
+  // JSON.parse creates "__proto__" as an own key; an assignment would change the prototype instead
+  describe( "Testing 'updateValues' with the key '__proto__' (#255)", () => {
+    // a failing test must not leave its value to all following tests
+    afterEach(() => { delete Object.prototype.changed; });
+
+    [
+      [ "ignore it if the template does not have it", '{"a":1}',               '{"__proto__":{"changed":1},"a":2}',       '{"a":2}'               ],
+      [ "ignore it in a nested object",               '{"a":{}}',              '{"a":{"__proto__":{"changed":1}}}',       '{"a":{}}'              ],
+      [ "update an existing one",                     '{"__proto__":{"b":1}}', '{"__proto__":{"b":2,"changed":1}}',       '{"__proto__":{"b":2}}' ],
+      [ "replace its value",                          '{"__proto__":1}',       '{"__proto__":2}',                         '{"__proto__":2}'       ]
+    ].forEach(([ title, template, source, expected ]) => {
+      it( `should ${ title }`, () => {
+          const destination = JSON.parse( template );
+          jsonfile.updateValues( destination, JSON.parse( source ));
+          expect( JSON.stringify( destination )).to.be( expected );
+          expect( Object.getPrototypeOf( destination )).to.be( Object.prototype );
+          expect( Object.hasOwn( Object.prototype, "changed" )).to.be( false );
+      });
+    });
+  });
 });

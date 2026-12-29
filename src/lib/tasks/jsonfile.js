@@ -86,6 +86,7 @@ module.exports.getTemplate = function getTemplate( grunt, task, targetconfig ) {
  *      `source` stays unmodified.
  *    - `null` is set as a value.
  *    - `undefined` removes the key from `destination`.
+ *    - `__proto__` is a key like any other; no prototype is changed (#255).
  *
  *  Important considerations:
  *    - Only enumerable own properties of `source` are copied.
@@ -111,7 +112,7 @@ module.exports.setValues = function setValues( destination, source ) {
   }
   Object.entries( structuredClone( source )).forEach(([ key, value ]) => {
     if ( value === undefined ) { delete destination[ key ]; }
-    else destination[ key ] = value;
+    else utils.setOwnValue( destination, key, value );
   });
   return destination;
 }
@@ -131,6 +132,8 @@ module.exports.setValues = function setValues( destination, source ) {
  *      value of `destination` stays.
  *    - A key that only `source` has is added if `add` is true (`merge`),
  *      and ignored otherwise (`update`).
+ *    - Only own keys of `destination` count. `__proto__` is a key like any
+ *      other; no prototype is changed (#255).
  *
  *  @param   {Object|Array} destination - The object or array that is changed.
  *  @param   {Object|Array} source      - The object or array with the changes.
@@ -141,9 +144,10 @@ module.exports.setValues = function setValues( destination, source ) {
 function applyValues( destination, source, add ) {
   Object.keys( source ).forEach(( key ) => {
     const value   = source[ key ];
-    const current = destination[ key ];
+    const exists  = Object.hasOwn( destination, key );
+    const current = exists ? destination[ key ] : undefined; // never an inherited value, e.g. of "__proto__" (#255)
 
-    if ( value === null || ( ! add && ! Object.hasOwn( destination, key ))) { return; }
+    if ( value === null || ( ! add && ! exists )) { return; }
 
     if ( value === undefined ) {
          delete destination[ key ];
@@ -152,7 +156,7 @@ function applyValues( destination, source, add ) {
              ( Array.isArray( current )       && Array.isArray( value ))) {
          applyValues( current, value, add );
     }
-    else destination[ key ] = structuredClone( value );
+    else utils.setOwnValue( destination, key, structuredClone( value ));
   });
   return destination;
 }
