@@ -167,21 +167,20 @@ these libraries can take a function.
 
 **Decision:** The plugins have no helpers that check, convert or reject a
 value that the normal flow already decides (see
-[One developer, many projects](#one-developer-many-projects)). Every
-plugin copies its options first with `structuredClone( task.options() )`,
-then checks the options it knows and drops the others. A function
-anywhere in the options, also under a key the task does not know, makes
-`structuredClone` throw a `DataCloneError`, and the task fails before it
-does any work.
+[One developer, many projects](#one-developer-many-projects)). How a
+plugin copies its options, and what then happens to a function or to an
+option it does not know, differs between the plugins; each describes it in
+its [addendum](#addendum-decisions-of-this-project).
 
 **Reason:** Less code means less to test. Every helper needs its own
 tests for every kind of value, and a second check of the same thing can
 disagree with the first.
 
-**Consequences:** The behavior follows Node.js: the message does not name
-the option, and if Node.js changes this behavior, the plugins change with
-it. Values that only the documentation defines (a required option, `true`
-or `false` for a switch) are still checked, because no flow decides them.
+**Consequences:** The behavior follows Node.js: a message of Node.js does
+not name the option, and if Node.js changes its behavior, the plugins
+change with it. Values that only the documentation defines (a required
+option, `true` or `false` for a switch) are still checked, because no flow
+decides them.
 
 ### Grunt packages: a plugin does not run itself in its own build
 
@@ -263,18 +262,37 @@ interface that is not public works, but it is not recommended.
 
 <!-- addendum begin -->
 
-### Grunt packages: the values of this plugin are checked
+### Only the values the task works with are copied
+
+**Context:** Tasks can run in parallel, and they share one configuration.
+The Grunt plugins of db-developer protect the options of a task with a copy,
+but not all in the same way.
+
+**Decision:** The task does not copy its options as a whole. It copies a
+template given as an object, and the values it takes from `set`, `merge` and
+`update`, with `structuredClone` before it changes anything. A function in a
+template or in one of these values may and should make the task fail.
+
+**Reason:** The task changes only its copies, so the templates and values in
+the configuration stay as they are for other tasks and targets. Support for
+functions was never intended: a JSON configuration file cannot hold a
+function, and a function cannot be passed on as a command line parameter.
+
+**Consequences:** The check of the values rejects a function with a message
+that names its place (see
+[the values of this plugin are checked](#the-values-of-this-plugin-are-checked)).
+An option the task does not know has no effect, whatever its value is.
+
+### The values of this plugin are checked
 
 **Context:** The decision
 [Grunt packages: no helper where the natural flow decides](#grunt-packages-no-helper-where-the-natural-flow-decides)
-leaves the check of values to the flow and copies the options with
-`structuredClone( task.options() )`. This plugin writes the values of its
+leaves the check of values to the flow. This plugin writes the values of its
 configuration into JSON files.
 
-**Decision:** The task does not copy its options with
-`structuredClone( task.options() )`. It checks the templates given as
-objects and the values of `set`, `merge` and `update` itself
-(`validateJSONValue`), before it reads or writes a file (#121).
+**Decision:** The task checks the templates given as objects and the values
+of `set`, `merge` and `update` itself (`validateJSONValue`), before it reads
+or writes a file (#121).
 
 **Reason:** No flow decides these values: `JSON.stringify` writes `null`
 for `NaN`, an invalid date or a function in an array, and `{}` for a
@@ -294,4 +312,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-23 22:20 -->
+<!-- template version: 2026-12-29 05:21 -->
