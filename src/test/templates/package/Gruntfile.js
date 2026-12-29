@@ -6,6 +6,8 @@
  *  "usage". The options of the task level are those of "defining templates"
  *  and "referencing templates"; the examples of "defining an EOF" set their
  *  options in the target, so that they do not change the other targets.
+ *  The target 'invalid' exists only with INVALID=true, so that "grunt
+ *  jsonfile" can run all examples (#244).
  *  The examples write to "out/" instead of "...some path" and "build/".
  */
 "use strict";
@@ -192,14 +194,12 @@ module.exports = function( grunt ) {
           keywords: [ null, "build", undefined ], // result: [ "grunt", "build", null ]
           private:  true                         // ignored, the template has no 'private'
         }
-      },
-
-      // not an example: an invalid value
-      invalid: {
-        dest: `${BUILD}/invalid.json`,
-        set:  1
       }
     }
   });
+  // not an example: an invalid value
+  if ( process.env.INVALID === "true" ) {
+    grunt.config.set( "jsonfile.invalid", { dest: `${BUILD}/invalid.json`, set: 1 });
+  }
   grunt.loadNpmTasks( "grunt-jsonfile" );
 };

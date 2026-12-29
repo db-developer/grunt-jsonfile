@@ -48,7 +48,7 @@ jobs:
             [ -z "$(git diff --name-only --no-renames --diff-filter=D HEAD^1 HEAD)" ] || skip=false
             while IFS= read -r file; do
               case "$file" in
-                README.md) skip=false ;; # tests hold copies of its examples
+                README.md) skip=false ;; # a test compares its examples with their copies
                 docs/*.md) ;;
                 package.json | package-lock.json)
                   if git diff -U0 HEAD^1 HEAD -- "$file" | grep -E '^[-+]' | grep -vE '^(---|[+]{3}) ' \
