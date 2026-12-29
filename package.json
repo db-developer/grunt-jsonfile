@@ -51,7 +51,7 @@
     "grunt-mkdir": "^1.1.0",
     "grunt-nyc-mocha": "^3.1.1",
     "load-grunt-config-files": "^1.1.0",
-    "load-grunt-plugin-tasks": "^1.0.0",
+    "load-grunt-plugin-tasks": "^1.1.0",
     "mocha": "^12.0.3",
     "nyc": "^18.0.0",
     "rollup": "^5.2.1"
