@@ -127,4 +127,24 @@ describe( "05.02.tasks.jsonfile.setValues.spec.js", () => {
         });
     });
   });
+
+  // JSON.parse creates "__proto__" as an own key; an assignment would change the prototype instead
+  describe( "Testing 'setValues' with the key '__proto__' (#255)", () => {
+    // a failing test must not leave its value to all following tests
+    afterEach(() => { delete Object.prototype.changed; });
+
+    [
+      [ "add it",                 '{"a":1}',                       '{"__proto__":{"changed":1},"a":2}', '{"a":2,"__proto__":{"changed":1}}' ],
+      [ "replace it as a whole",  '{"__proto__":{"b":1}}',         '{"__proto__":{"changed":1}}',       '{"__proto__":{"changed":1}}'       ],
+      [ "set null as its value",  '{"__proto__":{"b":1}}',         '{"__proto__":null}',                '{"__proto__":null}'                ]
+    ].forEach(([ title, template, source, expected ]) => {
+      it( `should ${ title }`, () => {
+          const destination = JSON.parse( template );
+          jsonfile.setValues( destination, JSON.parse( source ));
+          expect( JSON.stringify( destination )).to.be( expected );
+          expect( Object.getPrototypeOf( destination )).to.be( Object.prototype );
+          expect( Object.hasOwn( Object.prototype, "changed" )).to.be( false );
+      });
+    });
+  });
 });

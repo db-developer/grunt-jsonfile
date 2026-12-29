@@ -74,6 +74,7 @@
 >      `source` stays unmodified.
 >    - `null` is set as a value.
 >    - `undefined` removes the key from `destination`.
+>    - `__proto__` is a key like any other; no prototype is changed (#255).
 > 
 >  Important considerations:
 >    - Only enumerable own properties of `source` are copied.

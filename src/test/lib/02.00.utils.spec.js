@@ -39,5 +39,10 @@ describe( "02.00.utils.spec.js", () => {
         expect( utils.isValidDate      ).not.to.be( null       );
         expect( utils.isValidDate      ).to.be.a(   "function" );
     });
+    it( "Function 'setOwnValue' should exist", () => {
+        expect( utils.setOwnValue      ).not.to.be( undefined  );
+        expect( utils.setOwnValue      ).not.to.be( null       );
+        expect( utils.setOwnValue      ).to.be.a(   "function" );
+    });
   });
 });

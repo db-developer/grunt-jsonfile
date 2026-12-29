@@ -108,3 +108,21 @@ module.exports.isJSONPrimitive = function isJSONPrimitive( value ) {
 module.exports.isValidDate = function isValidDate( value ) {
   return ( value instanceof Date ) && Number.isFinite( value.getTime());
 }
+
+/**
+ *  Sets an own property of an object, or an element of an array.
+ *
+ *  The result is the same as with `target[ key ] = value`, except for the key
+ *  `__proto__`: an assignment would change the prototype of `target`, here
+ *  it becomes a property like any other (#255). `JSON.parse` does the same.
+ *
+ *  @function module:grunt-jsonfile/utils.setOwnValue
+ *  @param    {Object|Array} target - The object or array that is changed.
+ *  @param    {string}       key    - The key or index.
+ *  @param    {*}            value  - The value; it is not copied.
+ *  @returns  {undefined}
+ *  @throws   {TypeError} If `target` is `null`, `undefined` or no object.
+ */
+module.exports.setOwnValue = function setOwnValue( target, key, value ) {
+  Object.defineProperty( target, key, { value, writable: true, enumerable: true, configurable: true });
+}

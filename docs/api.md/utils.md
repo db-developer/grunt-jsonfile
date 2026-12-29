@@ -11,6 +11,7 @@
     * [.isNonEmptyString(value)](#module_grunt-jsonfile/utils.isNonEmptyString) ⇒ <code>boolean</code>
     * [.isJSONPrimitive(value)](#module_grunt-jsonfile/utils.isJSONPrimitive) ⇒ <code>boolean</code>
     * [.isValidDate(value)](#module_grunt-jsonfile/utils.isValidDate) ⇒ <code>boolean</code>
+    * [.setOwnValue(target, key, value)](#module_grunt-jsonfile/utils.setOwnValue) ⇒ <code>undefined</code>
 
 
 <br><a name="module_grunt-jsonfile/utils.isPlainObject"></a>
@@ -113,6 +114,27 @@ isPlainObject({})                  // true
 | Param | Type | Description |
 | --- | --- | --- |
 | value | <code>\*</code> | The value to test. |
+
+
+<br><a name="module_grunt-jsonfile/utils.setOwnValue"></a>
+
+### grunt-jsonfile/utils.setOwnValue(target, key, value) ⇒ <code>undefined</code>
+> Sets an own property of an object, or an element of an array.
+> 
+>  The result is the same as with `target[ key ] = value`, except for the key
+>  `__proto__`: an assignment would change the prototype of `target`, here
+>  it becomes a property like any other (#255). `JSON.parse` does the same.
+
+**Throws**:
+
+- <code>TypeError</code> If `target` is `null`, `undefined` or no object.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| target | <code>Object</code>, <code>Array</code> | The object or array that is changed. |
+| key | <code>string</code> | The key or index. |
+| value | <code>\*</code> | The value; it is not copied. |
 
 
 <!-- markdownlint-disable-file -->

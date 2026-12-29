@@ -183,4 +183,26 @@ describe( "05.03.tasks.jsonfile.mergeValues.spec.js", () => {
       });
     });
   });
+
+  // JSON.parse creates "__proto__" as an own key; an assignment would change the prototype instead
+  describe( "Testing 'mergeValues' with the key '__proto__' (#255)", () => {
+    // a failing test must not leave its value to all following tests
+    afterEach(() => { delete Object.prototype.changed; });
+
+    [
+      [ "add it",                     '{"a":1}',               '{"__proto__":{"changed":1},"a":2}', '{"a":2,"__proto__":{"changed":1}}'       ],
+      [ "add it to a nested object",  '{"a":{}}',              '{"a":{"__proto__":{"changed":1}}}', '{"a":{"__proto__":{"changed":1}}}'       ],
+      [ "add it in an array",         '{"a":[{}]}',            '{"a":[{"__proto__":{"changed":1}}]}', '{"a":[{"__proto__":{"changed":1}}]}'   ],
+      [ "merge into an existing one", '{"__proto__":{"b":1}}', '{"__proto__":{"changed":1}}',       '{"__proto__":{"b":1,"changed":1}}'       ],
+      [ "keep it for null",           '{"__proto__":{"b":1}}', '{"__proto__":null}',                '{"__proto__":{"b":1}}'                   ]
+    ].forEach(([ title, template, source, expected ]) => {
+      it( `should ${ title }`, () => {
+          const destination = JSON.parse( template );
+          jsonfile.mergeValues( destination, JSON.parse( source ));
+          expect( JSON.stringify( destination )).to.be( expected );
+          expect( Object.getPrototypeOf( destination )).to.be( Object.prototype );
+          expect( Object.hasOwn( Object.prototype, "changed" )).to.be( false );
+      });
+    });
+  });
 });
