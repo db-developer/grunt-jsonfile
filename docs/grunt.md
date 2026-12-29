@@ -87,7 +87,8 @@ through Grunt, with the targets of `src/test/templates/package/Gruntfile.js`:
 
 The targets that must fail also check the message. The CI and the release
 workflow run `test_package` after the build; a release publishes exactly
-the tested `.tgz`.
+the tested `.tgz`. The CI skips all tests if a change cannot affect them (see
+[design decisions](design-decisions.md#the-ci-skips-the-tests-if-a-change-cannot-affect-them)).
 
 ### Deviations
 
