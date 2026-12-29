@@ -30,6 +30,14 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [4.0.2] - \<date\>
+
+### Fixed
+
+- `set`, `merge` and `update` treat a key `__proto__` like any other key and
+  never change a prototype. Grunt does not pass such a key on to the task, so
+  the written files stay the same (#255)
+
 ## [4.0.1] - 2026-12-28
 
 ### Changed
