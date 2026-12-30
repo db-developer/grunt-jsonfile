@@ -1,6 +1,6 @@
 # Operands
 
-[\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+[\[BOTTOM\]](#feedback) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
 A target of `jsonfile` starts with a **template** and changes it with up
 to three steps: `set`, `merge` and `update`, in this order. The value of
@@ -140,4 +140,4 @@ Do you feel this page is missing essential information? Found a typo?
 Please file an issue on
 [GitHub](https://github.com/db-developer/grunt-jsonfile/issues).
 
-[\[TOP\]](#operands) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+[\[TOP\]](#operands) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
