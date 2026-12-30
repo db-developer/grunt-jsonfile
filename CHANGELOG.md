@@ -32,6 +32,11 @@ This file records every change that affects users of the package, including chan
 
 ## [4.0.2] - \<date\>
 
+### Changed
+
+- `README.md`, `AI.md` and `CHANGELOG.md` no longer link to `AGENTS.md`, which
+  is no longer part of the repository
+
 ### Fixed
 
 - `set`, `merge` and `update` treat a key `__proto__` like any other key and
